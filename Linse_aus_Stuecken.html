@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0f1828">
+<title>Forscherlabor Linse</title>
+<style>
+:root{
+  --bg:#0b1220; --stage:#0a101b; --panel:#131d2c; --panel2:#1a2738; --line:#2a3b52;
+  --text:#e9eef6; --muted:#97a7bd; --accent:#ffb547; --accent2:#7cc4ff; --laser:#ff4040;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+#app{display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;background:#0f1828;border-bottom:1px solid var(--line);min-height:50px}
+#logo{display:flex;align-items:center;gap:9px;font-weight:700;white-space:nowrap;user-select:none}
+#logo small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;min-height:0}
+#stage{position:relative;background:var(--stage);min-width:0;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#panel{display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0;overflow-y:auto;padding:12px 14px}
+.sec{margin:0 0 16px}
+.sec h4{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.row{margin:10px 0}
+.row .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);margin-bottom:4px}
+.row .lab output{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:28px}
+.row.off{opacity:.38;pointer-events:none}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:6px 11px;cursor:pointer;line-height:1.1;touch-action:manipulation;min-width:36px}
+.btn:hover{border-color:#40587a}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;touch-action:manipulation}
+.chip.on{background:var(--accent);color:#1b1300;border-color:var(--accent);font-weight:600}
+#foot{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--line)}
+#foot .hint{font-size:12px;color:var(--muted);flex:1}
+@media (max-width:820px){
+  main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+  #panel{border-left:0;border-top:1px solid var(--line);max-height:46vh}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div id="logo">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <path d="M17 3 L17 27 L13 27 L11 21 L9 15 L11 9 L13 3 Z" fill="rgba(124,196,255,.25)" stroke="#7cc4ff" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M2 9 H10.5 L17 10.5 L28 15 M2 21 H10.5 L17 19.5 L28 15" fill="none" stroke="#ff4040" stroke-width="1.4"/>
+      </svg>
+      <div>Forscherlabor Linse<small>Optik · Kl. 8</small></div>
+    </div>
+  </header>
+  <main>
+    <div id="stage"><canvas id="cv"></canvas></div>
+    <aside id="panel">
+      <div class="sec">
+        <h4>Linse</h4>
+        <div class="row">
+          <div class="lab"><span>Stücke</span><output id="nOut"></output></div>
+          <div class="ctl">
+            <button class="btn" id="nMinus" aria-label="weniger Stücke">−</button>
+            <input type="range" id="nRange" min="0" max="13" step="1">
+            <button class="btn" id="nPlus" aria-label="mehr Stücke">+</button>
+          </div>
+        </div>
+        <div class="row" id="expRow">
+          <div class="lab"><span>Auseinanderziehen</span></div>
+          <div class="ctl"><input type="range" id="exp" min="0" max="100" step="1"></div>
+        </div>
+        <div class="row" id="freRow">
+          <div class="lab"><span>Fresnel-Linse</span></div>
+          <div class="ctl"><input type="range" id="fre" min="0" max="100" step="1"></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h4>Licht</h4>
+        <div class="row">
+          <div class="lab"><span>Strahlen</span><output id="mOut"></output></div>
+          <div class="ctl"><input type="range" id="mRange" min="3" max="41" step="2"></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h4>Anzeige</h4>
+        <div class="chips">
+          <button class="chip" data-k="color">Farbig</button>
+          <button class="chip" data-k="normal">Lot</button>
+          <button class="chip" data-k="focus">Brennpunkt</button>
+          <button class="chip" data-k="ghost">Umriss</button>
+        </div>
+      </div>
+      <div id="foot">
+        <span class="hint">Stück antippen: hervorheben</span>
+        <button class="btn" id="reset">Zurücksetzen</button>
+      </div>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+'use strict';
+
+// ---------- Physik & Geometrie (Welt-Einheiten) ----------
+const NG = 1.5;          // Brechzahl Glas
+const R = 1.34;          // Krümmungsradius der gewölbten Seite
+const H = 1.0;           // halbe Linsenhöhe
+const TE = 0.07;         // Randdicke
+const YC = Math.sqrt(R * R - H * H);
+const xs = y => TE + Math.sqrt(R * R - y * y) - YC;   // Dicke bei Höhe y; gewölbte Fläche links bei x = -xs(y), plane Fläche bei x = 0
+const SPREAD = 1.2;      // Gesamtspreizung beim Auseinanderziehen
+const NVALS = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20, 30, 0];  // 0 = glatt
+const N_SMOOTH = 240;
+const VIEW = { x0: -1.1, x1: 3.9, yh: 1.7 };
+
+const DEFAULTS = { ni: 13, exp: 0, fre: 0, m: 15, color: false, normal: false, focus: false, ghost: true };
+const st = Object.assign({}, DEFAULTS);
+let sel = null;
+
+// ---------- Stücke erzeugen ----------
+function makePoly(pts, idx, t) {
+  const edges = [];
+  for (let j = 0; j < pts.length; j++) {
+    const a = pts[j], b = pts[(j + 1) % pts.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    if (L < 1e-12) continue;
+    edges.push({ a, b, n: [dy / L, -dx / L] });   // CCW -> Normale nach außen
+  }
+  return { pts, edges, idx, t };
+}
+
+function buildPieces(N, e, fr) {
+  const h = 2 * H / N, out = [];
+  for (let i = 0; i < N; i++) {
+    const y0 = -H + i * h, y1 = y0 + h;
+    const xa = xs(y0), xb = xs(y1);
+    const d = fr * (Math.min(xa, xb) - TE);
+    const off = N > 1 ? e * SPREAD * (i / (N - 1) - 0.5) : 0;
+    out.push(makePoly([[-(xa - d), y0 + off], [0, y0 + off], [0, y1 + off], [-(xb - d), y1 + off]], i, (i + 0.5) / N));
+  }
+  return out;
+}
+
+function state() {
+  const glatt = NVALS[st.ni] === 0;
+  const N = glatt ? N_SMOOTH : NVALS[st.ni];
+  const e = glatt ? 0 : st.exp / 100, fr = glatt ? 0 : st.fre / 100;
+  return { glatt, N, e, fr };
+}
+
+// ---------- Strahlenverfolgung ----------
+const cross = (ax, ay, bx, by) => ax * by - ay * bx;
+
+function inside(poly, x, y) {
+  for (const ed of poly.edges) if ((x - ed.a[0]) * ed.n[0] + (y - ed.a[1]) * ed.n[1] > 1e-12) return false;
+  return true;
+}
+function mediumAt(pieces, x, y) {
+  for (const p of pieces) if (inside(p, x, y)) return p;
+  return null;
+}
+
+function trace(pieces, x, y) {
+  let px = x, py = y, dx = 1, dy = 0, med = null;
+  const path = [[px, py]], events = [];
+  for (let step = 0; step < 40; step++) {
+    let best = Infinity, hit = null;
+    for (const p of pieces) for (const ed of p.edges) {
+      const ex = ed.b[0] - ed.a[0], ey = ed.b[1] - ed.a[1];
+      const den = cross(dx, dy, ex, ey);
+      if (Math.abs(den) < 1e-12) continue;
+      const qx = ed.a[0] - px, qy = ed.a[1] - py;
+      const t = cross(qx, qy, ex, ey) / den;
+      const u = cross(qx, qy, dx, dy) / den;
+      if (t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 && t < best) { best = t; hit = ed; }
+    }
+    if (!hit) {
+      const T = 30;
+      path.push([px + dx * T, py + dy * T]);
+      break;
+    }
+    const qx = px + dx * best, qy = py + dy * best;
+    path.push([qx, qy]);
+    const s = Math.sign(dx * hit.n[0] + dy * hit.n[1]) || 1;
+    const other = mediumAt(pieces, qx + s * hit.n[0] * 1e-6, qy + s * hit.n[1] * 1e-6);
+    const n1 = med ? NG : 1, n2 = other ? NG : 1;
+    // Lot zur Einfallsseite hin
+    const nx = -s * hit.n[0], ny = -s * hit.n[1];
+    const cosi = -(dx * nx + dy * ny);
+    const eta = n1 / n2, k = 1 - eta * eta * (1 - cosi * cosi);
+    if (n1 !== n2) events.push({ x: qx, y: qy, nx, ny, piece: med || other, bend: 1 - cosi > 1e-5 });
+    if (k < 0) {               // Totalreflexion
+      dx += 2 * cosi * nx; dy += 2 * cosi * ny;
+    } else if (n1 !== n2) {
+      const c = eta * cosi - Math.sqrt(k);
+      dx = eta * dx + c * nx; dy = eta * dy + c * ny;
+      med = other;
+    } else {
+      med = other;
+    }
+    const L = Math.hypot(dx, dy); dx /= L; dy /= L;
+    px = qx; py = qy;
+  }
+  return { path, events };
+}
+
+function rayStarts(N, e, M) {
+  const h = 2 * H / N, out = [];
+  for (let k = 0; k < M; k++) {
+    let y = -H + (k + 0.5) * (2 * H / M);
+    const b = Math.round((y + H) / h);
+    if (Math.abs(-H + b * h - y) < 1e-6) y += 1e-4;   // nicht genau auf eine Stückgrenze
+    const i = Math.min(N - 1, Math.max(0, Math.floor((y + H) / h)));
+    const off = N > 1 ? e * SPREAD * (i / (N - 1) - 0.5) : 0;
+    out.push({ y: y + off, i, t: (y + H) / (2 * H) });
+  }
+  return out;
+}
+
+// Brennpunkt (paraxial, glatte Linse)
+const FOCUS_X = (() => {
+  const smooth = buildPieces(N_SMOOTH, 0, 0);
+  const { path } = trace(smooth, VIEW.x0 - 1, 0.01 + 1e-5);
+  const a = path[path.length - 2], b = path[path.length - 1];
+  return a[0] + (b[0] - a[0]) * (0 - a[1]) / (b[1] - a[1]);
+})();
+
+// ---------- Zeichnen ----------
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, Hh = 0, dpr = 1, sc = 1, ox = 0, oy = 0;
+
+function resize() {
+  const r = cv.getBoundingClientRect();
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = r.width; Hh = r.height;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr);
+  sc = Math.min(W / (VIEW.x1 - VIEW.x0), Hh / (2 * VIEW.yh)) * 0.96;
+  ox = (W - (VIEW.x1 - VIEW.x0) * sc) / 2 - VIEW.x0 * sc;
+  oy = Hh / 2;
+  draw();
+}
+const SX = x => ox + x * sc, SY = y => oy - y * sc;
+const hue = t => 8 + 290 * t;
+
+function draw() {
+  if (!W) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, Hh);
+  const S = state();
+  const pieces = buildPieces(S.N, S.e, S.fr);
+  const selActive = sel !== null && !S.glatt && sel < S.N;
+
+  // optische Achse
+  ctx.save();
+  ctx.strokeStyle = 'rgba(151,167,189,.35)'; ctx.lineWidth = 1; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(W, oy); ctx.stroke();
+  ctx.restore();
+
+  // Umriss der ursprünglichen Linse
+  if (st.ghost && !S.glatt && (S.e > 0 || S.fr > 0)) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(124,196,255,.45)'; ctx.lineWidth = 1.2; ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(SX(0), SY(-H));
+    for (let k = 0; k <= 80; k++) { const y = -H + 2 * H * k / 80; ctx.lineTo(SX(-xs(y)), SY(y)); }
+    ctx.lineTo(SX(0), SY(H)); ctx.closePath(); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Glas
+  if (S.glatt) {
+    ctx.beginPath(); ctx.moveTo(SX(0), SY(-H));
+    for (let k = 0; k <= 120; k++) { const y = -H + 2 * H * k / 120; ctx.lineTo(SX(-xs(y)), SY(y)); }
+    ctx.lineTo(SX(0), SY(H)); ctx.closePath();
+    ctx.fillStyle = 'rgba(124,196,255,.18)'; ctx.fill();
+    ctx.strokeStyle = '#7cc4ff'; ctx.lineWidth = 1.4; ctx.stroke();
+  } else {
+    for (const p of pieces) {
+      const dim = selActive && p.idx !== sel;
+      ctx.beginPath();
+      p.pts.forEach((q, j) => j ? ctx.lineTo(SX(q[0]), SY(q[1])) : ctx.moveTo(SX(q[0]), SY(q[1])));
+      ctx.closePath();
+      ctx.globalAlpha = dim ? 0.3 : 1;
+      ctx.fillStyle = st.color ? `hsla(${hue(p.t)},80%,60%,.22)` : 'rgba(124,196,255,.18)';
+      ctx.fill();
+      ctx.strokeStyle = selActive && p.idx === sel ? '#ffb547' : (st.color ? `hsl(${hue(p.t)},70%,70%)` : '#7cc4ff');
+      ctx.lineWidth = selActive && p.idx === sel ? 2.2 : 1.2;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  // Strahlen
+  const starts = rayStarts(S.N, S.e, st.m);
+  const traces = starts.map(r => Object.assign(trace(pieces, VIEW.x0 - 1, r.y), { r }));
+  ctx.save();
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.globalCompositeOperation = 'lighter';
+  for (const tr of traces) {
+    const dim = selActive && tr.r.i !== sel;
+    const col = st.color ? `hsl(${hue(tr.r.t)},90%,60%)` : '#ff4040';
+    ctx.strokeStyle = col;
+    ctx.globalAlpha = dim ? 0.12 : 0.9;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    tr.path.forEach((q, j) => j ? ctx.lineTo(SX(q[0]), SY(q[1])) : ctx.moveTo(SX(q[0]), SY(q[1])));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Lot
+  if (st.normal) {
+    ctx.save();
+    ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+    const L = 0.32;
+    for (const tr of traces) {
+      if (selActive && tr.r.i !== sel) continue;
+      for (const ev of tr.events) {
+        if (!ev.bend) continue;
+        ctx.strokeStyle = 'rgba(233,238,246,.7)';
+        ctx.beginPath();
+        ctx.moveTo(SX(ev.x - ev.nx * L), SY(ev.y - ev.ny * L));
+        ctx.lineTo(SX(ev.x + ev.nx * L), SY(ev.y + ev.ny * L));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Brennpunkt
+  if (st.focus) {
+    const fx = SX(FOCUS_X), fy = oy;
+    ctx.save();
+    ctx.fillStyle = '#ffb547'; ctx.strokeStyle = '#0a101b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(fx, fy, 5, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+    ctx.font = '600 15px system-ui,-apple-system,sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('F', fx, fy - 12);
+    ctx.restore();
+  }
+}
+
+// ---------- Bedienung ----------
+const $ = id => document.getElementById(id);
+const nRange = $('nRange'), exp = $('exp'), fre = $('fre'), mRange = $('mRange');
+
+function syncUI() {
+  nRange.value = st.ni; exp.value = st.exp; fre.value = st.fre; mRange.value = st.m;
+  const v = NVALS[st.ni];
+  $('nOut').textContent = v === 0 ? 'glatt' : v;
+  $('mOut').textContent = st.m;
+  const glatt = v === 0;
+  $('expRow').classList.toggle('off', glatt);
+  $('freRow').classList.toggle('off', glatt);
+  exp.disabled = fre.disabled = glatt;
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', !!st[c.dataset.k]));
+  if (sel !== null && (glatt || sel >= v)) sel = null;
+  draw();
+}
+
+nRange.addEventListener('input', () => { st.ni = +nRange.value; sel = null; syncUI(); });
+$('nMinus').addEventListener('click', () => { st.ni = Math.max(0, st.ni - 1); sel = null; syncUI(); });
+$('nPlus').addEventListener('click', () => { st.ni = Math.min(NVALS.length - 1, st.ni + 1); sel = null; syncUI(); });
+exp.addEventListener('input', () => { st.exp = +exp.value; syncUI(); });
+fre.addEventListener('input', () => { st.fre = +fre.value; syncUI(); });
+mRange.addEventListener('input', () => { st.m = +mRange.value; syncUI(); });
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => { st[c.dataset.k] = !st[c.dataset.k]; syncUI(); }));
+$('reset').addEventListener('click', () => { Object.assign(st, DEFAULTS); sel = null; syncUI(); });
+
+cv.addEventListener('pointerdown', ev => {
+  const S = state();
+  if (S.glatt) return;
+  const r = cv.getBoundingClientRect();
+  const x = (ev.clientX - r.left - ox) / sc, y = (oy - (ev.clientY - r.top)) / sc;
+  const p = mediumAt(buildPieces(S.N, S.e, S.fr), x, y);
+  sel = p ? (sel === p.idx ? null : p.idx) : null;
+  draw();
+});
+
+new ResizeObserver(resize).observe($('stage'));
+syncUI();
+})();
+</script>
+</body>
+</html>
