@@ -1,0 +1,2196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Forscherlabor Lichtbrechung</title>
+<style>
+:root{
+  --bg:#0b1220; --stage:#0a101b; --panel:#131d2c; --panel2:#1a2738; --line:#2a3b52;
+  --text:#e9eef6; --muted:#97a7bd; --accent:#ffb547; --accent2:#7cc4ff;
+  --ok:#4ade80; --bad:#f87171; --laser:#ff4040;
+  --r:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:100%;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#0f1828;border-bottom:1px solid var(--line);min-height:50px}
+#logo{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;cursor:default;user-select:none}
+#logo svg{flex:none}
+#logo small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1}
+nav#stations{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+nav#stations::-webkit-scrollbar{display:none}
+nav#stations button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap;line-height:1.15;text-align:left}
+nav#stations button b{display:block;font-size:11px;color:var(--muted);font-weight:600}
+nav#stations button.on{background:var(--accent);color:#1b1300;border-color:var(--accent)}
+nav#stations button.on b{color:#3d2a00}
+#hdrRight{display:flex;gap:6px;align-items:center}
+#studentName{width:130px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 11px;cursor:pointer;line-height:1.1;touch-action:manipulation}
+.btn:hover{border-color:#40587a}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#1b1300;font-weight:600}
+.btn.on{background:#294669;border-color:var(--accent2)}
+.btn.sm{padding:4px 8px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0;min-width:0}
+#stage{position:relative;background:var(--stage);min-width:0;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#subtabs{position:absolute;top:8px;left:8px;display:flex;gap:4px;background:rgba(15,24,40,.85);padding:4px;border-radius:10px;border:1px solid var(--line);z-index:3}
+#subtabs:empty{display:none}
+#subtabs button{border:0;background:transparent;padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+#subtabs button.on{background:var(--accent2);color:#04213a;font-weight:600}
+#tools{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3;flex-wrap:wrap}
+#tools .btn{background:rgba(26,39,56,.92)}
+#taskcard{position:absolute;top:8px;right:8px;max-width:310px;z-index:4;background:rgba(19,29,44,.96);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#taskcard .hd{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;user-select:none;font-weight:600}
+#taskcard .hd .chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+#taskcard.closed .chev{transform:rotate(-90deg)}
+#taskcard .bd{padding:0 12px 10px;font-size:13.5px;max-height:calc(100vh - 190px);overflow:auto}
+#taskcard .cnt{background:var(--accent);color:#1b1300;border-radius:999px;padding:0 7px;font-size:12px}
+#taskcard.closed .bd{display:none}
+#taskcard .intro{color:var(--muted);margin:0 0 6px}
+#taskcard label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
+#taskcard input{margin-top:3px;accent-color:var(--ok);width:16px;height:16px;flex:none}
+#taskcard label.done span{color:var(--muted);text-decoration:line-through}
+#panel{display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
+#ptabs{display:flex;border-bottom:1px solid var(--line)}
+#ptabs button{flex:1;border:0;background:transparent;padding:10px 4px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);font-weight:600}
+#ptabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+#pbody{flex:1;overflow-y:auto;padding:10px 12px;min-height:0}
+#pfoot{border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:6px;align-items:center}
+#pfoot .hint{font-size:12px;color:var(--muted);flex:1}
+.sec{margin:0 0 12px}
+.sec h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row>label{min-width:96px;color:var(--muted);font-size:14px}
+.ctl{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.ctl input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+.lock{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12px}
+.locked{opacity:.4;pointer-events:none}
+.locktag{font-size:11px;color:var(--accent);margin-left:4px}
+.speedbar{height:8px;border-radius:4px;background:#2a3b52;overflow:hidden;flex:1}
+.speedbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd27a,#ffb547)}
+.mediumchip{display:inline-flex;align-items:center;gap:6px}
+.mediumchip i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid rgba(255,255,255,.3)}
+.note{font-size:13px;color:var(--muted);background:var(--panel2);border-radius:8px;padding:8px 10px;margin:8px 0}
+.note b{color:var(--text)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--accent);color:#1b1300;border-color:var(--accent);font-weight:600}
+table.mt{width:100%;border-collapse:collapse;font-size:14px}
+table.mt th{font-size:12px;color:var(--muted);text-align:left;padding:4px 3px;border-bottom:1px solid var(--line);font-weight:600}
+table.mt td{padding:3px;border-bottom:1px solid #1f2d40;vertical-align:middle}
+table.mt input{width:58px;padding:4px 5px;border-radius:6px;border:1px solid var(--line);background:#0f1828}
+table.mt input.ok{border-color:var(--ok);background:#0f2a1a}
+table.mt input.bad{border-color:var(--bad);background:#2d1416}
+table.mt td.auto{color:var(--muted);font-size:13px}
+table.mt .del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px}
+#plot{width:100%;height:210px;display:block;background:#0f1828;border-radius:8px;border:1px solid var(--line)}
+.sb{background:var(--panel2);border-radius:8px;padding:8px 10px;margin:8px 0;line-height:2.1}
+.sb select{padding:3px 4px;margin:0 2px}
+.reslist{list-style:none;padding:0;margin:6px 0}
+.reslist li{background:#0f1828;border:1px solid var(--line);border-radius:8px;padding:7px 30px 7px 10px;margin:5px 0;position:relative;font-size:14px}
+.reslist li button{position:absolute;right:4px;top:4px}
+textarea{width:100%;min-height:60px;background:#0f1828;border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+.pred{display:flex;gap:6px;margin:6px 0}
+.pred .btn{flex:1;font-weight:700;font-size:16px}
+#modal{position:fixed;inset:0;background:rgba(3,7,14,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.show{display:flex}
+#mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 16px 60px rgba(0,0,0,.6)}
+#mbox h3{margin:0 0 8px}
+.qopt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.qopt.ok{border-color:var(--ok);background:#12301f}
+.qopt.bad{border-color:var(--bad);background:#341619}
+.qfb{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14px}
+.qprog{display:flex;gap:4px;margin:0 0 10px}
+.qprog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.qprog i.ok{background:var(--ok)}.qprog i.bad{background:var(--bad)}.qprog i.cur{background:var(--accent)}
+canvas.qimg{width:100%;max-width:520px;height:auto;display:block;margin:8px auto;border-radius:10px;background:#0a101b}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:#20324a;border:1px solid var(--accent2);padding:10px 16px;border-radius:12px;z-index:30;transition:.25s;max-width:min(560px,90vw);pointer-events:none;font-size:15px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.kbd{font-size:12px;color:var(--muted)}
+@media (max-width:1200px){ main{grid-template-columns:minmax(0,1fr) 330px} nav#stations button{padding:4px 7px} }
+@media (max-width:980px){
+  main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 42%}
+  #panel{border-left:0;border-top:1px solid var(--line)}
+  #logo span{display:none}
+}
+/* ---- kompakte Seitenleiste ---- */
+#pbody{padding:10px 12px}
+.sec{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #1f2d40}
+.sec:last-child{border-bottom:0}
+.sec h4{margin:0 0 4px;font-size:11.5px}
+.row{margin:4px 0;gap:6px;flex-wrap:nowrap}
+.row>label{min-width:92px;max-width:92px;font-size:13.5px;line-height:1.2}
+select{padding:4px 6px;font-size:14px}
+.ctl .val{font-size:12.5px;color:var(--muted);min-width:40px;text-align:right}
+.fine{border:1px solid var(--line);background:var(--panel2);border-radius:6px;width:26px;height:26px;padding:0;cursor:pointer;flex:none;line-height:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+.seg button{border:0;background:var(--panel2);padding:5px 9px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#1b1300;font-weight:600}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.btns .btn{padding:6px 10px;font-size:14px}
+.tog{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 11px;font-size:13.5px;cursor:pointer}
+.tog.on{background:#294669;border-color:var(--accent2)}
+.speeds .sp{display:grid;grid-template-columns:92px 1fr auto;gap:6px;align-items:center;margin:3px 0;font-size:13.5px}
+.speedbar{height:7px}
+details.info{background:var(--panel2);border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px;color:var(--muted)}
+details.info summary{cursor:pointer;color:var(--text);font-size:13.5px}
+details.info div{margin-top:6px}
+details.info b{color:var(--text)}
+.note{font-size:13px;padding:7px 9px;margin:6px 0}
+.mini{font-size:12.5px;color:var(--muted);margin:4px 0}
+/* ---- Hypothese ---- */
+.hyhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.hyhead b{font-size:17px}.hyhead span{color:var(--muted);font-size:13px}
+.setup{background:#10233a;border:1px solid #24486f;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+.setup .cap{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent2);margin-bottom:3px;font-weight:600}
+.hq{font-weight:600;margin:4px 0 8px;font-size:15px}
+.hopt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:14px}
+.hopt i{font-style:normal;font-weight:700;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#2a3b52;color:#0b1220;flex:none}
+.hopt.sel{border-color:var(--accent);background:#2e2614}
+.hopt.ok{border-color:var(--ok);background:#12301f}
+.hopt:disabled{cursor:default;opacity:1}
+
+.layergrid{display:grid;grid-template-columns:20px 1fr 20px 1fr;gap:4px 6px;align-items:center;margin:4px 0}
+.layergrid select{width:100%}
+#subtabs .subnum{color:inherit;opacity:.75;font-size:12px}
+.remind{font-size:12.5px;color:#cfe0f5;background:#14263d;border-left:3px solid var(--accent2);border-radius:6px;padding:5px 8px;margin:6px 0;line-height:1.35}
+.remind b{color:var(--accent2)}
+ul.tips{margin:4px 0 2px;padding-left:18px}
+ul.tips li{margin:5px 0;line-height:1.35}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div id="logo" title="Forscherlabor Lichtbrechung">
+    <svg width="30" height="30" viewBox="0 0 30 30"><rect x="0" y="15" width="30" height="15" fill="#2d6cdf" opacity=".55"/><line x1="15" y1="0" x2="15" y2="30" stroke="#97a7bd" stroke-dasharray="2 2"/><path d="M3 2 L15 15 L21 29" stroke="#ff4040" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+    <span>Forscherlabor<small>Lichtbrechung · Kl. 8</small></span>
+  </div>
+  <nav id="stations"></nav>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="subtabs"></div>
+    <div id="taskcard" class="closed"><div class="hd"><span>📋 Forscheraufträge</span><span class="chev">▾</span></div><div class="bd"></div></div>
+    <div id="tools"></div>
+  </div>
+  <aside id="panel">
+    <div id="ptabs"><button data-t="hyp">💡 Hypothese</button><button data-t="ctl" class="on">🔬 Versuch</button></div>
+    <div id="pbody"></div>
+    <div id="pfoot"><span class="hint" id="foothint"></span><button class="btn" id="btnQuiz">Quiz (freiwillig)</button></div>
+  </aside>
+</main>
+</div>
+<div id="modal"><div id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+const SLIM = true;
+'use strict';
+/* =====================================================================
+   Forscherlabor Lichtbrechung – Kern (Hilfsfunktionen, Raytracer, UI)
+   ===================================================================== */
+const DEG = Math.PI / 180;
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
+const parseNum = s => { if (s == null) return NaN; s = String(s).trim().replace(',', '.').replace('°', ''); return s === '' ? NaN : Number(s); };
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+
+/* ---------- Stoffe ---------- */
+const MEDIA = {
+  luft:    { name: 'Luft',      n: 1.000, fill: null,                       edge: 'rgba(255,255,255,.0)', chip: '#1b2536' },
+  wasser:  { name: 'Wasser',    n: 1.333, fill: 'rgba(40,115,255,0.30)',    edge: 'rgba(120,175,255,.85)', chip: '#2f6fe0' },
+  plexi:   { name: 'Plexiglas', n: 1.49,  fill: 'rgba(175,225,255,0.20)',   edge: 'rgba(200,235,255,.9)',  chip: '#9fd6f2' },
+  glas:    { name: 'Glas',      n: 1.52,  fill: 'rgba(60,215,190,0.24)',    edge: 'rgba(130,240,220,.9)',  chip: '#3cc9b0' },
+  diamant: { name: 'Diamant',   n: 2.42,  fill: 'rgba(225,232,255,0.34)',   edge: 'rgba(255,255,255,.95)', chip: '#e3e8ff' },
+};
+const MKEYS = ['luft', 'wasser', 'plexi', 'glas', 'diamant'];
+const IN = { luft: 'in der Luft', wasser: 'im Wasser', plexi: 'im Plexiglas', glas: 'im Glas', diamant: 'im Diamanten' };
+const PINCOL = ['#ffd166', '#7cc4ff', '#4ade80', '#f472b6', '#c4b5fd', '#fca5a5'];
+const NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+function mLabel(k) { const m = MEDIA[k]; return S.teacher.numbers ? `${m.name} (n = ${fmt(m.n, 2)})` : m.name; }
+function snellOut(n1, n2, a) { const s = n1 / n2 * Math.sin(a); return Math.abs(s) > 1 ? null : Math.asin(s); }
+function critAngle(n1, n2) { return n1 > n2 ? Math.asin(n2 / n1) : null; }
+function fresnelR(n1, n2, cosI) {
+  const k = 1 - (n1 / n2) ** 2 * (1 - cosI * cosI);
+  if (k < 0) return 1;
+  const cosT = Math.sqrt(k);
+  const rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+  const rp = (n1 * cosT - n2 * cosI) / (n1 * cosT + n2 * cosI);
+  return (rs * rs + rp * rp) / 2;
+}
+
+/* ---------- Raytracer (2D, Polygone mit Stoffen) ---------- */
+function shapeFrom(pts, n, opt = {}) {
+  const edges = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (opt.open && i === pts.length - 1) break;
+    edges.push({ ax: a[0], ay: a[1], bx: b[0], by: b[1], arc: opt.arcs ? opt.arcs[i] || null : null, id: Math.random() });
+  }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+  return { pts, n, nf: opt.nf || null, edges, box: [x0, y0, x1, y1], tag: opt.tag };
+}
+function pip(x, y, pts) {
+  let ins = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) ins = !ins;
+  }
+  return ins;
+}
+function mediumAt(scene, x, y, lam) {
+  for (let i = scene.shapes.length - 1; i >= 0; i--) {
+    const s = scene.shapes[i];
+    if (x < s.box[0] || x > s.box[2] || y < s.box[1] || y > s.box[3]) continue;
+    if (pip(x, y, s.pts)) return s.nf ? s.nf(lam) : s.n;
+  }
+  return scene.n0f ? scene.n0f(y) : scene.n0;
+}
+function raySeg(ox, oy, dx, dy, e) {
+  const ex = e.bx - e.ax, ey = e.by - e.ay;
+  const den = dx * ey - dy * ex;
+  if (Math.abs(den) < 1e-12) return Infinity;
+  const t = ((e.ax - ox) * ey - (e.ay - oy) * ex) / den;
+  const u = ((e.ax - ox) * dy - (e.ay - oy) * dx) / den;
+  if (t > 1e-6 && u >= -1e-9 && u <= 1 + 1e-9) return t;
+  return Infinity;
+}
+function rayBoxExit(x, y, dx, dy, b) {
+  let t = Infinity;
+  if (dx > 1e-12) t = Math.min(t, (b[2] - x) / dx); else if (dx < -1e-12) t = Math.min(t, (b[0] - x) / dx);
+  if (dy > 1e-12) t = Math.min(t, (b[3] - y) / dy); else if (dy < -1e-12) t = Math.min(t, (b[1] - y) / dy);
+  return Math.max(0, t);
+}
+/* trace: liefert Liniensegmente (mit Intensität) und Ereignisse an Grenzflächen */
+function trace(scene, ox, oy, dx, dy, opt = {}) {
+  const thr = opt.thr ?? 0.02, maxDepth = opt.maxDepth ?? 40, lam = opt.lam ?? 589;
+  const bounds = opt.bounds || [-5000, -5000, 5000, 5000];
+  const segs = [], events = [];
+  const L = Math.hypot(dx, dy); dx /= L; dy /= L;
+  const stack = [{ x: ox, y: oy, dx, dy, I: opt.I ?? 1, depth: 0, skip: null, main: true }];
+  let guard = 0;
+  while (stack.length && guard++ < 6000) {
+    const r = stack.pop();
+    let tmin = Infinity, hit = null;
+    for (const s of scene.shapes) for (const e of s.edges) {
+      if (e === r.skip) continue;
+      const t = raySeg(r.x, r.y, r.dx, r.dy, e);
+      if (t < tmin) { tmin = t; hit = e; }
+    }
+    const tb = rayBoxExit(r.x, r.y, r.dx, r.dy, bounds);
+    const nHere = mediumAt(scene, r.x + r.dx * 0.5, r.y + r.dy * 0.5, lam);
+    if (!hit || tmin > tb) { segs.push({ x1: r.x, y1: r.y, x2: r.x + r.dx * tb, y2: r.y + r.dy * tb, I: r.I, n: nHere, main: r.main, out: true }); continue; }
+    const px = r.x + r.dx * tmin, py = r.y + r.dy * tmin;
+    segs.push({ x1: r.x, y1: r.y, x2: px, y2: py, I: r.I, n: nHere, main: r.main });
+    if (r.depth >= maxDepth) continue;
+    const eps = 1e-3;
+    const n1 = mediumAt(scene, px - r.dx * eps, py - r.dy * eps, lam);
+    const n2 = mediumAt(scene, px + r.dx * eps, py + r.dy * eps, lam);
+    if (Math.abs(n1 - n2) < 1e-9) { stack.push({ x: px, y: py, dx: r.dx, dy: r.dy, I: r.I, depth: r.depth + 1, skip: hit, main: r.main }); continue; }
+    let nx, ny;
+    if (hit.arc) { nx = px - hit.arc[0]; ny = py - hit.arc[1]; }
+    else { nx = -(hit.by - hit.ay); ny = hit.bx - hit.ax; }
+    const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+    let cosI = -(nx * r.dx + ny * r.dy);
+    if (cosI < 0) { nx = -nx; ny = -ny; cosI = -cosI; }
+    cosI = Math.min(1, cosI);
+    const eta = n1 / n2, k = 1 - eta * eta * (1 - cosI * cosI);
+    const rx = r.dx + 2 * cosI * nx, ry = r.dy + 2 * cosI * ny;
+    const ev = { x: px, y: py, n1, n2, inc: Math.acos(cosI), nx, ny, I: r.I, tir: k < 0, main: r.main, depth: r.depth, edge: hit };
+    events.push(ev);
+    if (k < 0) { stack.push({ x: px, y: py, dx: rx, dy: ry, I: r.I, depth: r.depth + 1, skip: hit, main: r.main }); continue; }
+    const cosT = Math.sqrt(k);
+    const tx = eta * r.dx + (eta * cosI - cosT) * nx, ty = eta * r.dy + (eta * cosI - cosT) * ny;
+    const R = fresnelR(n1, n2, cosI);
+    ev.out = Math.acos(cosT); ev.R = R;
+    if (r.I * R > thr) stack.push({ x: px, y: py, dx: rx, dy: ry, I: r.I * R, depth: r.depth + 1, skip: hit, main: false });
+    if (r.I * (1 - R) > thr) stack.push({ x: px, y: py, dx: tx, dy: ty, I: r.I * (1 - R), depth: r.depth + 1, skip: hit, main: r.main });
+  }
+  return { segs, events };
+}
+
+/* ---------- Ansicht / Zeichnen ---------- */
+const cv = $('#cv'); const ctx = cv.getContext('2d');
+const VIEW = { scale: 1, ox: 0, oy: 0, dpr: 1, cw: 100, ch: 100 };
+const px = v => v / VIEW.scale;
+function setWorldTransform(c) { c.setTransform(VIEW.dpr * VIEW.scale, 0, 0, VIEW.dpr * VIEW.scale, VIEW.dpr * VIEW.ox, VIEW.dpr * VIEW.oy); }
+function toWorld(cx, cy) { return { x: (cx - VIEW.ox) / VIEW.scale, y: (cy - VIEW.oy) / VIEW.scale }; }
+function toScreen(x, y) { return { x: x * VIEW.scale + VIEW.ox, y: y * VIEW.scale + VIEW.oy }; }
+
+function beamColor(c) { return c || [255, 60, 60]; }
+function drawSegs(c, segs, col, opt = {}) {
+  col = beamColor(col);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  const w = opt.w ?? 2.4;
+  for (const s of segs) {
+    const vis = Math.min(1, Math.sqrt(s.I) * (opt.gain ?? 1));
+    if (vis < 0.03) continue;
+    c.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.22 * vis})`;
+    c.lineWidth = px(w * 4.2);
+    c.beginPath(); c.moveTo(s.x1, s.y1); c.lineTo(s.x2, s.y2); c.stroke();
+    c.strokeStyle = `rgba(${Math.min(255, col[0] + 60)},${Math.min(255, col[1] + 60)},${Math.min(255, col[2] + 60)},${0.95 * vis})`;
+    c.lineWidth = px(w);
+    c.beginPath(); c.moveTo(s.x1, s.y1); c.lineTo(s.x2, s.y2); c.stroke();
+  }
+  c.restore();
+}
+function polyPath(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); }
+function fillMedium(c, pts, key, opt = {}) {
+  const m = MEDIA[key]; if (!m || !m.fill) return;
+  polyPath(c, pts);
+  c.fillStyle = m.fill; c.fill();
+  if (opt.edge !== false) { c.strokeStyle = m.edge; c.lineWidth = px(1.6); c.stroke(); }
+}
+function dashedLine(c, x1, y1, x2, y2, col = 'rgba(255,200,90,.9)', w = 1.4, dash = [7, 6]) {
+  c.save(); c.strokeStyle = col; c.lineWidth = px(w); c.setLineDash(dash.map(px));
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore();
+}
+function textAt(c, s, x, y, opt = {}) {
+  c.save();
+  c.font = `${opt.bold ? '600 ' : ''}${px(opt.size || 14)}px system-ui, sans-serif`;
+  c.fillStyle = opt.color || '#e9eef6';
+  c.textAlign = opt.align || 'center'; c.textBaseline = opt.base || 'middle';
+  if (opt.bg) {
+    const w = c.measureText(s).width + px(10), hh = px((opt.size || 14) + 8);
+    let bx = x - (c.textAlign === 'center' ? w / 2 : c.textAlign === 'right' ? w - px(5) : px(5));
+    c.fillStyle = opt.bg; roundRect(c, bx, y - hh / 2, w, hh, px(6)); c.fill();
+    c.fillStyle = opt.color || '#e9eef6';
+  }
+  c.fillText(s, x, y); c.restore();
+}
+function roundRect(c, x, y, w, hh, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+/* Gradskala wie an der optischen Scheibe: 0° am Lot, 90° an der Grenzfläche */
+function drawScale(c, cx, cy, R, opt = {}) {
+  const rot = opt.rot || 0; // Drehung des Lots (rad), 0 = senkrecht
+  c.save();
+  c.translate(cx, cy); c.rotate(rot);
+  c.lineWidth = px(1);
+  c.strokeStyle = 'rgba(255,255,255,.14)';
+  c.beginPath(); c.arc(0, 0, R, 0, 2 * Math.PI); c.stroke();
+  const step = opt.step || 1;
+  for (let d = 0; d < 360; d += step) {
+    const a = d * DEG; const sx = Math.sin(a), sy = -Math.cos(a);
+    const v = d % 10 === 0 ? 16 : d % 5 === 0 ? 10 : 5.5;
+    c.strokeStyle = d % 10 === 0 ? 'rgba(255,255,255,.95)' : d % 5 === 0 ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.5)';
+    c.lineWidth = px(d % 10 === 0 ? 1.4 : 1);
+    c.beginPath(); c.moveTo(sx * R, sy * R); c.lineTo(sx * (R + px(v)), sy * (R + px(v))); c.stroke();
+  }
+  c.fillStyle = 'rgba(255,255,255,.92)';
+  c.font = `${px(opt.font || 12)}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let d = 0; d < 360; d += 10) {
+    const a = d * DEG; let v = d % 180; v = v <= 90 ? v : 180 - v;
+    const rr = R + px(opt.labelOff || 28);
+    c.save(); c.translate(Math.sin(a) * rr, -Math.cos(a) * rr); c.rotate(a + (d > 90 && d < 270 ? Math.PI : 0));
+    c.fillText(String(v), 0, 0); c.restore();
+  }
+  c.restore();
+}
+/* Laser: Gehäuse an Position (x,y), strahlt in Richtung ang (rad) */
+function drawLaser(c, x, y, ang, opt = {}) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  const L = px(64), W = px(20);
+  roundRect(c, -L, -W / 2, L, W, px(4));
+  const g = c.createLinearGradient(0, -W / 2, 0, W / 2); g.addColorStop(0, '#5b6a80'); g.addColorStop(.5, '#8a98ad'); g.addColorStop(1, '#3d4757');
+  c.fillStyle = g; c.fill();
+  c.strokeStyle = opt.active ? '#ffb547' : 'rgba(255,255,255,.35)'; c.lineWidth = px(opt.active ? 2 : 1); c.stroke();
+  c.fillStyle = opt.color || '#ff4040'; c.fillRect(-px(6), -px(4), px(6), px(8));
+  c.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 4; i++) c.fillRect(-L + px(10 + i * 7), -W / 2 + px(4), px(3), W - px(8));
+  c.restore();
+}
+function drawEye(c, x, y, dir = 0, size = 1) {
+  c.save(); c.translate(x, y); c.rotate(dir); c.scale(size, size);
+  c.fillStyle = '#f5f1e8'; c.beginPath(); c.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#3b7dd8'; c.beginPath(); c.arc(6, 0, 8, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#0b1220'; c.beginPath(); c.arc(8, 0, 3.8, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#c9b48a'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2); c.stroke();
+  c.restore();
+}
+function arcAngle(c, cx, cy, r, a0, a1, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = px(2);
+  c.beginPath(); c.arc(cx, cy, r, Math.min(a0, a1), Math.max(a0, a1)); c.stroke(); c.restore();
+}
+
+/* ---------- Zustand ---------- */
+const S = {
+  idx: 0, ptab: 'hyp',
+  teacher: { exact: false, numbers: false },
+  data: {},   // key -> {tasks:{}}   (wird gespeichert)
+  hypo: {},   // key -> {choice, revealed, ...} (nur für diese Sitzung)
+  lens: { on: false, r: 95, z: 3 },
+};
+function D(key) { return S.data[key] || (S.data[key] = { tasks: {} }); }
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem('forscherlabor-licht-v2', JSON.stringify({ data: S.data, teacher: S.teacher })); } catch (e) { } }, 300);
+}
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem('forscherlabor-licht-v2') || 'null');
+    if (o) { S.data = o.data || {}; if (o.teacher) S.teacher = o.teacher; }
+  } catch (e) { }
+}
+
+/* ---------- Stationen ---------- */
+const STATIONS = [];
+let ST = null;
+function registerStation(st) { STATIONS.push(st); }
+function stKey(st = ST) { return st.id + (st.sub ? ':' + st.sub : ''); }
+
+function toast(msg, ms = 2600) {
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+let dirty = true;
+function need() { dirty = true; }
+
+function enterView() {
+  S.lens.on = false;
+  const hy = !SLIM && ST.hypoFor && ST.hypoFor(ST.sub);
+  S.ptab = hy && !HS().revealed ? 'hyp' : 'ctl';
+  renderPtabs(); renderSubtabs(); renderTools(); renderTaskcard(); renderPanel();
+  resize(); need();
+}
+function gotoStation(i) {
+  S.idx = i; ST = STATIONS[i];
+  if (!ST._inited) { ST._inited = true; ST.init && ST.init(); }
+  for (const b of $('#stations').children) b.classList.toggle('on', +b.dataset.i === i);
+  $('#foothint').textContent = ST.quiz && ST.quiz.length ? `${ST.quiz.length} Fragen zum Selbsttest` : '';
+  $('#btnQuiz').disabled = !(ST.quiz && ST.quiz.length);
+  $('#pfoot').style.display = SLIM ? 'none' : '';
+  enterView();
+}
+function setSub(id) {
+  if (ST.sub === id) return;
+  ST.sub = id; ST.onSub && ST.onSub(id);
+  enterView();
+}
+function renderNav() {
+  const nav = $('#stations'); nav.innerHTML = '';
+  STATIONS.forEach((st, i) => nav.append(h('button', { 'data-i': i, onclick: () => gotoStation(i) }, h('b', null, 'Station ' + st.num), st.short)));
+}
+function renderSubtabs() {
+  const box = $('#subtabs'); box.innerHTML = '';
+  if (!ST.subtabs) return;
+  ST.subtabs.forEach((t, i) => box.append(h('button', { class: ST.sub === t.id ? 'on' : '', onclick: () => setSub(t.id) }, h('b', { class: 'subnum' }, ST.num + 'abcdef'[i]), ' ' + t.label)));
+}
+function renderTools() {
+  const box = $('#tools'); box.innerHTML = '';
+  const list = ST.tools ? ST.tools() : [];
+  for (const t of list) {
+    const b = h('button', { class: 'btn' + (t.on && t.on() ? ' on' : ''), title: t.title || '', onclick: () => { t.click(); renderTools(); need(); } }, t.label);
+    box.append(b);
+  }
+}
+function lensTool() {
+  return { label: '🔍 Lupe', title: 'Lupe zum genauen Ablesen', on: () => S.lens.on, click: () => { S.lens.on = !S.lens.on; if (S.lens.on && ST.lensHome) { const p = ST.lensHome(); const s = toScreen(p.x, p.y); S.lens.sx = s.x; S.lens.sy = s.y; } } };
+}
+function subLabel() { if (!ST.subtabs) return 'Station ' + ST.num; const i = ST.subtabs.findIndex(t => t.id === ST.sub); return 'Station ' + ST.num + 'abcdef'[i]; }
+function renderTips(card, bd) {
+  const t = ST.tipsFor ? ST.tipsFor(ST.sub) : null;
+  if (!t || !t.length) { card.style.display = 'none'; return; }
+  card.style.display = ''; bd.innerHTML = '';
+  $('.hd span', card).innerHTML = `💡 Forschertipps <span class="cnt">${t.length}</span>`;
+  const ul = h('ul', { class: 'tips' });
+  t.forEach(txt => ul.append(h('li', { html: txt })));
+  bd.append(ul);
+}
+function renderTaskcard() {
+  const card = $('#taskcard'); const bd = $('.bd', card);
+  if (SLIM) { renderTips(card, bd); return; }
+  const t = ST.tasksFor ? ST.tasksFor(ST.sub) : null;
+  if (!t) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  bd.innerHTML = '';
+  const d = D(stKey()).tasks; const done = t.items.filter((_, i) => d[i]).length;
+  $('.hd span', card).innerHTML = `📋 Forscheraufträge ${subLabel().replace('Station ', '')} <span class="cnt">${done}/${t.items.length}</span>`;
+  if (t.intro) bd.append(h('p', { class: 'intro' }, t.intro));
+  t.items.forEach((txt, i) => {
+    const cb = h('input', { type: 'checkbox' }); cb.checked = !!d[i];
+    const lab = h('label', { class: d[i] ? 'done' : '' }, cb, h('span', { html: (i + 1) + '. ' + txt }));
+    cb.onchange = () => { d[i] = cb.checked; save(); renderTaskcard(); };
+    bd.append(lab);
+  });
+}
+$('#taskcard .hd').onclick = () => { $('#taskcard').classList.toggle('closed'); placeTaskcard(); };
+
+/* ---------- Panel: Reiter Hypothese | Versuch ---------- */
+function renderPtabs() {
+  $('#ptabs').style.display = SLIM ? 'none' : '';
+  const hy = ST && ST.hypoFor && ST.hypoFor(ST.sub);
+  for (const x of $('#ptabs').children) {
+    x.classList.toggle('on', x.dataset.t === S.ptab);
+    if (x.dataset.t === 'hyp') x.style.display = hy ? '' : 'none';
+  }
+}
+for (const b of $('#ptabs').children) b.onclick = () => {
+  if (S.ptab === 'hyp' && b.dataset.t === 'ctl') HS().revealed = true; // wer zum Versuch wechselt, hat ihn gesehen
+  S.ptab = b.dataset.t; renderPtabs(); renderPanel(); need();
+};
+function renderPanel() {
+  const body = $('#pbody'); body.innerHTML = '';
+  if (S.ptab === 'hyp') renderHypo(body);
+  else ST.buildControls && ST.buildControls(body);
+}
+
+/* ---------- Hypothese ---------- */
+function HS(key = stKey()) { return S.hypo[key] || (S.hypo[key] = { choice: null, revealed: false, prepared: false }); }
+function hypoHidden() { return !SLIM && !!(ST && ST.hypoFor && ST.hypoFor(ST.sub) && S.ptab === 'hyp' && !HS().revealed); }
+const CANDCOL = ['#7cc4ff', '#4ade80', '#f472b6', '#fde68a'];
+function renderHypo(body) {
+  const hy = ST.hypoFor(ST.sub); const hs = HS();
+  if (!hs.prepared) { hs.prepared = true; hs.err = hy.prepare ? hy.prepare(hs) || null : null; }
+  body.append(h('div', { class: 'hyhead' }, h('b', null, 'Hypothese'), h('span', null, subLabel())));
+  body.append(h('div', { class: 'setup' }, h('div', { class: 'cap' }, '👁 Das siehst du im Versuch'), h('div', { html: hy.setup() })));
+  if (hs.err) {
+    body.append(note(hs.err));
+    body.append(h('button', { class: 'btn', onclick: () => { hs.prepared = false; renderPanel(); need(); } }, '↺ Erneut versuchen'));
+    return;
+  }
+  body.append(h('div', { class: 'hq', html: hy.q }));
+  const opts = hs.opts || hy.opts; const correct = hs.correct ?? hy.correct;
+  opts.forEach((o, i) => {
+    const isSel = hs.choice === i, showAns = hs.revealed && hs.showAns;
+    const cls = 'hopt' + (isSel ? ' sel' : '') + (showAns && i === correct ? ' ok' : '');
+    body.append(h('button', { class: cls, disabled: hs.revealed, onclick: () => { hs.choice = i; renderPanel(); need(); } },
+      h('i', { style: hy.rays && i < 3 ? `background:${CANDCOL[i]}` : '' }, 'ABCD'[i]), h('span', { html: o })));
+  });
+  if (!hs.revealed) {
+    body.append(h('div', { class: 'kbd', style: 'margin:8px 0' }, 'Überlege dir auch eine Begründung für deine Vermutung.'));
+    body.append(h('button', { class: 'btn pri', style: 'width:100%', disabled: hs.choice == null, onclick: () => {
+      hs.revealed = true; S.ptab = 'ctl'; renderPtabs(); renderPanel(); need();
+      toast(`Deine Vermutung: <b>${'ABCD'[hs.choice]}</b> – beobachte genau, ob sie stimmt!`, 3200);
+    } }, 'Jetzt im Versuch prüfen →'));
+  } else {
+    body.append(h('div', { class: 'row', style: 'margin-top:10px' },
+      h('button', { class: 'btn' + (hs.showAns ? ' on' : ''), onclick: () => { hs.showAns = !hs.showAns; renderPanel(); } }, hs.showAns ? 'Auflösung ausblenden' : 'Auflösung zeigen'),
+      h('button', { class: 'btn', onclick: () => { Object.assign(hs, { choice: null, revealed: false, showAns: false, prepared: false }); renderPanel(); need(); } }, '↺ Neue Hypothese')));
+    if (hs.showAns) body.append(note(`<b>${'ABCD'[correct]} ist richtig.</b> ${hs.why || hy.why || ''}`));
+    body.append(h('div', { class: 'kbd', style: 'margin-top:6px' }, '„Neue Hypothese“ nimmt die aktuelle Einstellung aus dem Versuch.'));
+  }
+}
+/* Kandidatenstrahlen (A, B, C) von einem Punkt aus zeichnen. dirs: Winkel (rad, im Uhrzeigersinn von „nach oben“) */
+function drawCandidates(c, x, y, dirs, len) {
+  const hs = HS();
+  dirs.forEach((a, i) => {
+    if (a == null) return;
+    const ex = x + Math.sin(a) * len, ey = y - Math.cos(a) * len;
+    const dim = hs.choice != null && hs.choice !== i;
+    c.save(); c.globalAlpha = dim ? 0.3 : 1; c.strokeStyle = CANDCOL[i]; c.lineWidth = px(hs.choice === i ? 4 : 3); c.setLineDash([px(12), px(8)]);
+    c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey); c.stroke(); c.restore();
+    c.save(); c.globalAlpha = dim ? 0.4 : 1;
+    textAt(c, 'ABC'[i], x + Math.sin(a) * (len + 18), y - Math.cos(a) * (len + 18), { size: 20, bold: true, color: CANDCOL[i], bg: 'rgba(10,16,27,.85)' });
+    c.restore();
+  });
+}
+
+/* ---------- kompakte Regler-Bausteine ---------- */
+function uiSelect(label, keys, val, onch, opt = {}) {
+  const sel = h('select', { onchange: () => { onch(sel.value); need(); } });
+  for (const k of keys) { const o = h('option', { value: k }, opt.labels ? opt.labels[k] : mLabel(k)); if (k === val) o.selected = true; sel.append(o); }
+  return label == null ? sel : h('div', { class: 'row' }, h('label', null, label), h('div', { class: 'ctl' }, sel));
+}
+function uiRange(label, min, max, step, val, onch, opt = {}) {
+  const inp = h('input', { type: 'range', min, max, step, value: val });
+  const out = opt.show ? h('span', { class: 'val' }, opt.show(val)) : null;
+  inp.oninput = () => { const v = +inp.value; onch(v); if (out) out.textContent = opt.show(v); need(); };
+  const kids = [inp, out];
+  if (opt.fine) {
+    kids.unshift(h('button', { class: 'fine', onclick: () => { inp.value = +inp.value - step; inp.oninput(); } }, '−'));
+    kids.push(h('button', { class: 'fine', onclick: () => { inp.value = +inp.value + step; inp.oninput(); } }, '+'));
+  }
+  const row = h('div', { class: 'row' }, h('label', null, label), h('div', { class: 'ctl' }, ...kids));
+  row._inp = inp;
+  return row;
+}
+function uiChips(options, val, onch) {
+  const box = h('div', { class: 'seg' });
+  for (const [k, lab] of options) box.append(h('button', { class: k === val ? 'on' : '', onclick: () => { onch(k); need(); } }, lab));
+  return box;
+}
+function uiRowChips(label, options, val, onch) { return h('div', { class: 'row' }, h('label', null, label), h('div', { class: 'ctl' }, uiChips(options, val, onch))); }
+function uiToggle(label, on, onch) { return h('button', { class: 'tog' + (on ? ' on' : ''), onclick: () => { onch(!on); renderPanel(); need(); } }, (on ? '✔ ' : '') + label); }
+function uiSpeeds(keys) {
+  const box = h('div', { class: 'speeds' });
+  for (const key of [...new Set(keys)]) {
+    const m = MEDIA[key];
+    box.append(h('div', { class: 'sp' }, h('span', { class: 'mediumchip' }, h('i', { style: `background:${m.chip}` }), m.name),
+      h('div', { class: 'speedbar' }, h('i', { style: `width:${100 / m.n}%` })),
+      S.teacher.numbers ? h('span', { class: 'kbd' }, fmt(300 / m.n, 0) + ' Tsd. km/s') : null));
+  }
+  const key = stKey(); let hsh = 0; for (const ch of key) hsh = (hsh * 31 + ch.charCodeAt(0)) % 997;
+  box.append(remind(SPEED_REMINDERS[hsh % SPEED_REMINDERS.length]));
+  return box;
+}
+const SPEED_REMINDERS = [
+  '<b>Erinnerung:</b> Je höher die optische Dichte, desto langsamer ist das Licht in dem Stoff.',
+  '<b>Denk dran:</b> Langer Balken heißt, das Licht ist dort schneller – die optische Dichte ist also kleiner.',
+  '<b>Erinnerung:</b> Kurzer Balken = Licht ist langsam = der Stoff ist optisch dichter.',
+  '<b>Denk dran:</b> Luft ist optisch dünn. Wasser, Glas und Diamant sind optisch dichter – dort ist Licht langsamer.',
+];
+function remind(html) { return h('div', { class: 'remind', html }); }
+function sec(title, ...kids) { return h('div', { class: 'sec' }, title ? h('h4', null, title) : null, ...kids); }
+function note(html) { return h('div', { class: 'note', html }); }
+function info(title, html) { return h('details', { class: 'info' }, h('summary', null, 'ℹ ' + title), h('div', { html })); }
+function btnRow(...b) { return h('div', { class: 'btns' }, ...b); }
+
+/* ---------- Modal ---------- */
+function openModal(build) { const box = $('#mbox'); box.innerHTML = ''; build(box); $('#modal').classList.add('show'); }
+function closeModal() { $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+/* ---------- Quiz ---------- */
+function openQuiz() {
+  const qs = ST.quiz; if (!qs || !qs.length) return;
+  const state = { i: 0, res: [] };
+  const show = box => {
+    box.innerHTML = '';
+    const prog = h('div', { class: 'qprog' });
+    qs.forEach((_, j) => prog.append(h('i', { class: j < state.i ? (state.res[j] ? 'ok' : 'bad') : j === state.i ? 'cur' : '' })));
+    if (state.i >= qs.length) {
+      const n = state.res.filter(Boolean).length;
+      box.append(h('h3', null, 'Geschafft!'), prog,
+        h('p', null, `Du hast ${n} von ${qs.length} Fragen richtig beantwortet.`),
+        h('p', { class: 'kbd' }, n === qs.length ? 'Super – du hast die Station verstanden!' : 'Schau dir die Fragen, bei denen du unsicher warst, noch einmal im Versuch an.'),
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { state.i = 0; state.res = []; show(box); } }, 'Noch einmal'), h('button', { class: 'btn pri', onclick: closeModal }, 'Zurück zum Labor')));
+      return;
+    }
+    const q = qs[state.i];
+    box.append(h('h3', null, `Selbsttest · Frage ${state.i + 1} von ${qs.length}`), prog, h('p', { style: 'font-size:16px;margin:4px 0 6px', html: q.q }));
+    if (q.img) { const c = h('canvas', { class: 'qimg', width: 1040, height: q.imgH || 520 }); box.append(c); q.img(c.getContext('2d'), 1040, q.imgH || 520); }
+    const fb = h('div', { class: 'qfb', style: 'display:none' });
+    let answered = false;
+    q.opts.forEach((o, j) => {
+      const b = h('button', { class: 'qopt', html: o, onclick: () => {
+        if (answered) return; answered = true;
+        const ok = j === q.a; state.res[state.i] = ok;
+        b.classList.add(ok ? 'ok' : 'bad');
+        if (!ok) box.querySelectorAll('.qopt')[q.a].classList.add('ok');
+        fb.style.display = 'block'; fb.innerHTML = `<b style="color:${ok ? 'var(--ok)' : 'var(--accent)'}">${ok ? 'Richtig!' : 'Nicht ganz.'}</b> ${q.why || ''}`;
+        nx.disabled = false;
+      } });
+      box.append(b);
+    });
+    const nx = h('button', { class: 'btn pri', disabled: true, onclick: () => { state.i++; show(box); } }, state.i === qs.length - 1 ? 'Auswertung' : 'Nächste Frage');
+    box.append(fb, h('div', { class: 'row', style: 'justify-content:space-between' }, h('button', { class: 'btn', onclick: closeModal }, 'Quiz beenden'), nx));
+  };
+  openModal(show);
+}
+$('#btnQuiz').onclick = openQuiz;
+
+/* Mini-Szene für Quizbilder: Grenzfläche mit Kandidatenstrahlen */
+function quizScene(c, W, H, o) {
+  // o: {top, bot, a (Grad), from:'top'|'bot', cands:[Grad...] (Winkel im anderen Stoff, null = keiner), labels, reflect:boolean}
+  c.fillStyle = '#0a101b'; c.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+  const mt = MEDIA[o.top], mb = MEDIA[o.bot];
+  if (mt.fill) { c.fillStyle = mt.fill; c.fillRect(0, 0, W, cy); }
+  if (mb.fill) { c.fillStyle = mb.fill; c.fillRect(0, cy, W, H - cy); }
+  c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, cy); c.lineTo(W, cy); c.stroke();
+  c.setLineDash([8, 7]); c.strokeStyle = 'rgba(255,200,90,.85)'; c.beginPath(); c.moveTo(cx, 10); c.lineTo(cx, H - 10); c.stroke(); c.setLineDash([]);
+  c.font = '600 26px system-ui'; c.fillStyle = '#e9eef6';
+  c.textAlign = 'left'; c.fillText(mt.name, 16, 34); c.fillText(mb.name, 16, H - 18);
+  const Lr = Math.min(W, H) * 0.46;
+  const up = (o.from || 'top') === 'top';
+  const a = o.a * DEG;
+  const sx = cx - Math.sin(a) * Lr, sy = up ? cy - Math.cos(a) * Lr : cy + Math.cos(a) * Lr;
+  const beam = (x1, y1, x2, y2, col, w, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore(); };
+  beam(sx, sy, cx, cy, 'rgba(255,60,60,.35)', 12); beam(sx, sy, cx, cy, '#ff6a6a', 4);
+  const cols = ['#7cc4ff', '#4ade80', '#f472b6', '#fde68a'];
+  (o.cands || []).forEach((b, i) => {
+    if (b == null) return;
+    const bb = b * DEG; const ex = cx + Math.sin(bb) * Lr, ey = up ? cy + Math.cos(bb) * Lr : cy - Math.cos(bb) * Lr;
+    beam(cx, cy, ex, ey, cols[i], 4, [14, 9]);
+    c.font = '700 30px system-ui'; c.fillStyle = cols[i]; c.textAlign = 'center';
+    c.fillText(o.labels ? o.labels[i] : 'ABCD'[i], cx + Math.sin(bb) * (Lr + 26), (up ? cy + Math.cos(bb) * (Lr + 26) : cy - Math.cos(bb) * (Lr + 26)) + 10);
+  });
+  if (o.reflect) {
+    const ex = cx + Math.sin(a) * Lr, ey = up ? cy - Math.cos(a) * Lr : cy + Math.cos(a) * Lr;
+    beam(cx, cy, ex, ey, '#fde68a', 4, [14, 9]);
+    c.font = '700 30px system-ui'; c.fillStyle = '#fde68a'; c.fillText(o.reflectLabel || 'D', ex + 24, ey);
+  }
+}
+
+/* ---------- Lehrkraft-Menü ---------- */
+let logoTaps = [];
+$('#logo').addEventListener('click', () => {
+  const t = Date.now(); logoTaps = logoTaps.filter(x => t - x < 1500); logoTaps.push(t);
+  if (logoTaps.length >= 3) { logoTaps = []; openTeacher(); }
+});
+window.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) { e.preventDefault(); openTeacher(); } });
+function openTeacher() {
+  openModal(box => {
+    const tog = (k, lab) => { const cb = h('input', { type: 'checkbox' }); cb.checked = S.teacher[k]; cb.onchange = () => { S.teacher[k] = cb.checked; save(); renderPanel(); need(); }; return h('label', { style: 'display:flex;gap:10px;align-items:center;margin:8px 0' }, cb, lab); };
+    box.append(h('h3', null, 'Lehrkraft-Einstellungen'),
+      h('p', { class: 'kbd' }, 'Öffnen: dreimal schnell auf das Logo tippen (oder Strg + Umschalt + L).'),
+      tog('exact', 'Genaue Winkelwerte im Bild anzeigen'),
+      tog('numbers', 'Brechzahlen n und Lichtgeschwindigkeiten als Zahl anzeigen'),
+      h('hr', { style: 'border-color:#2a3b52' }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', onclick: () => { S.data = {}; S.hypo = {}; save(); closeModal(); enterView(); toast('Häkchen und Hypothesen wurden zurückgesetzt.'); } }, 'Alles zurücksetzen'),
+        h('button', { class: 'btn pri', onclick: closeModal }, 'Schließen')));
+  });
+}
+
+/* ---------- Eingabe & Zeichenschleife ---------- */
+let drag = null;
+function evPos(e) { const r = cv.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; }
+cv.addEventListener('pointerdown', e => {
+  const p = evPos(e);
+  if (S.lens.on && Math.hypot(p.sx - S.lens.sx, p.sy - S.lens.sy) < S.lens.r) { drag = { lens: true, dx: S.lens.sx - p.sx, dy: S.lens.sy - p.sy }; cv.setPointerCapture(e.pointerId); return; }
+  const w = toWorld(p.sx, p.sy);
+  if (hypoHidden() && !ST.hypoInteractive) { toast('Wähle zuerst rechts deine Vermutung – dann geht es im Reiter <b>Versuch</b> weiter.'); return; }
+  if (ST.pointerDown && ST.pointerDown(w, e)) { drag = { st: true }; cv.setPointerCapture(e.pointerId); need(); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = evPos(e);
+  if (drag && drag.lens) { S.lens.sx = clamp(p.sx + drag.dx, 0, VIEW.cw); S.lens.sy = clamp(p.sy + drag.dy, 0, VIEW.ch); need(); return; }
+  const w = toWorld(p.sx, p.sy);
+  if (drag && drag.st && ST.pointerMove) { ST.pointerMove(w, e); need(); }
+  else if (ST.hover) { cv.style.cursor = ST.hover(w) ? 'grab' : 'default'; }
+});
+const endDrag = e => { if (drag && drag.st && ST.pointerUp) ST.pointerUp(); drag = null; need(); };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+function placeTaskcard() {
+  const card = $('#taskcard'), st = $('#stage').getBoundingClientRect(), sb = $('#subtabs').getBoundingClientRect();
+  card.style.top = '8px';
+  const tc = card.getBoundingClientRect();
+  if (sb.width && sb.right + 8 > tc.left) card.style.top = (sb.bottom - st.top + 6) + 'px';
+}
+function resize() {
+  placeTaskcard();
+  const r = $('#stage').getBoundingClientRect();
+  VIEW.dpr = window.devicePixelRatio || 1; VIEW.cw = r.width; VIEW.ch = r.height;
+  cv.width = Math.round(r.width * VIEW.dpr); cv.height = Math.round(r.height * VIEW.dpr);
+  if (!ST) return;
+  const wv = ST.world ? ST.world() : { w: 1000, h: 750 };
+  const padT = ST.subtabs ? 46 : 8, padB = 52;
+  const avW = r.width - 16, avH = r.height - padT - padB;
+  VIEW.scale = Math.min(avW / wv.w, avH / wv.h);
+  VIEW.ox = (r.width - wv.w * VIEW.scale) / 2 + (wv.x0 ? -wv.x0 * VIEW.scale : 0);
+  VIEW.oy = padT + (avH - wv.h * VIEW.scale) / 2 + (wv.y0 ? -wv.y0 * VIEW.scale : 0);
+  if (S.lens.sx == null) { S.lens.sx = r.width * 0.7; S.lens.sy = r.height * 0.3; }
+  need();
+}
+window.addEventListener('resize', resize);
+
+let lastT = performance.now();
+function frame(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  const anim = ST && ST.animating && ST.animating();
+  if (anim && ST.tick) ST.tick(dt);
+  if ((dirty || anim) && ST) {
+    dirty = false;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    setWorldTransform(ctx);
+    ST.draw(ctx, {});
+    if (S.lens.on) drawLens();
+  }
+  requestAnimationFrame(frame);
+}
+function drawLens() {
+  const L = S.lens; const dpr = VIEW.dpr;
+  const sv = { ...VIEW };
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.beginPath(); ctx.arc(L.sx, L.sy, L.r, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#0a101b'; ctx.fillRect(L.sx - L.r, L.sy - L.r, 2 * L.r, 2 * L.r);
+  const w = toWorld(L.sx, L.sy);
+  VIEW.scale = sv.scale * L.z; VIEW.ox = L.sx - w.x * VIEW.scale; VIEW.oy = L.sy - w.y * VIEW.scale;
+  setWorldTransform(ctx);
+  ST.draw(ctx, { lens: true });
+  Object.assign(VIEW, sv);
+  ctx.restore();
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(L.sx, L.sy, L.r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,181,71,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L.sx - 8, L.sy); ctx.lineTo(L.sx + 8, L.sy); ctx.moveTo(L.sx, L.sy - 8); ctx.lineTo(L.sx, L.sy + 8); ctx.stroke();
+  ctx.fillStyle = '#ffb547'; ctx.font = '600 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Lupe ×' + L.z + ' – ziehen zum Verschieben', L.sx, L.sy + L.r + 16);
+  ctx.restore();
+}
+/* =====================================================================
+   Station 0 – Staunen: Münze in der Tasse, Stab im Wasser, Speerfischen
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 700, NW = MEDIA.wasser.n;
+  const st = {
+    id: 's0', num: 0, short: 'Staunen', title: 'Staunen – Licht spielt uns Streiche',
+    subtabs: [{ id: 'muenze', label: 'Münze in der Tasse' }, { id: 'stab', label: 'Stab im Wasser' }, { id: 'fisch', label: 'Speerfischen' }],
+    sub: 'muenze',
+    world: () => ({ w: W, h: H }),
+  };
+  /* Lichtweg von Q (unter Wasser) über die Oberfläche (Höhe yw) zum Auge E */
+  function refractPoint(Q, E, yw) {
+    const f = x => NW * Math.sin(Math.atan2(x - Q.x, Q.y - yw)) - Math.sin(Math.atan2(E.x - x, yw - E.y));
+    let a = Math.min(Q.x, E.x), b = Math.max(Q.x, E.x);
+    let fa = f(a);
+    for (let i = 0; i < 60; i++) { const m = (a + b) / 2, fm = f(m); if ((fm > 0) === (fa > 0)) { a = m; fa = fm; } else b = m; }
+    return { x: (a + b) / 2, y: yw };
+  }
+  function apparent(Q, E, P) { // Rückverlängerung des Strahls Auge→P bis zur Senkrechten durch Q
+    if (Math.abs(P.x - E.x) < 1e-6) return { x: Q.x, y: P.y + (Q.y - P.y) / NW };
+    const t = (Q.x - P.x) / (P.x - E.x);
+    return { x: Q.x, y: P.y + t * (P.y - E.y) };
+  }
+  function rayDraw(c, pts, I = 1, col) { const segs = []; for (let i = 1; i < pts.length; i++) segs.push({ x1: pts[i - 1].x, y1: pts[i - 1].y, x2: pts[i].x, y2: pts[i].y, I }); drawSegs(c, segs, col || [255, 210, 90], { w: 2 }); }
+  function water(c, x0, x1, yw, y1) {
+    c.fillStyle = 'rgba(40,115,255,0.38)'; c.fillRect(x0, yw, x1 - x0, y1 - yw);
+    c.strokeStyle = 'rgba(150,200,255,.9)'; c.lineWidth = px(2); c.beginPath(); c.moveTo(x0, yw); c.lineTo(x1, yw); c.stroke();
+  }
+
+  /* ---------- Münze ---------- */
+  const mu = { level: 0, eye: { x: 180, y: 220 }, path: false, drag: false };
+  const CUP = { x0: 360, x1: 700, top: 360, bot: 610, wall: 16 };
+  const COIN = { x: 600, y: CUP.bot - 8 };
+  function coinState() {
+    const yw = CUP.bot - mu.level;
+    const E = mu.eye, rim = { x: CUP.x0 - CUP.wall / 2, y: CUP.top };
+    const lineYat = (A, B, x) => A.y + (B.y - A.y) * (x - A.x) / (B.x - A.x);
+    if (mu.level < 3) {
+      const vis = lineYat(E, COIN, rim.x) <= rim.y;
+      return { yw, vis, P: null };
+    }
+    const P = refractPoint(COIN, E, yw);
+    const inCup = P.x > CUP.x0 && P.x < CUP.x1;
+    const vis = inCup && lineYat(E, P, rim.x) <= rim.y;
+    return { yw, vis, P, A: apparent(COIN, E, P) };
+  }
+  function drawMuenze(c, o) {
+    const s = coinState();
+    // Tasse
+    if (mu.level > 0) water(c, CUP.x0, CUP.x1, s.yw, CUP.bot);
+    c.fillStyle = '#d9dde6';
+    c.fillRect(CUP.x0 - CUP.wall, CUP.top, CUP.wall, CUP.bot - CUP.top + CUP.wall);
+    c.fillRect(CUP.x1, CUP.top, CUP.wall, CUP.bot - CUP.top + CUP.wall);
+    c.fillRect(CUP.x0 - CUP.wall, CUP.bot, CUP.x1 - CUP.x0 + 2 * CUP.wall, CUP.wall);
+    c.strokeStyle = '#d9dde6'; c.lineWidth = 12; c.beginPath(); c.arc(CUP.x1 + 50, CUP.top + 100, 50, -1.2, 1.2); c.stroke();
+    // Münze
+    const coin = (x, y, a) => { c.save(); c.globalAlpha = a; c.fillStyle = '#e8b84a'; c.beginPath(); c.ellipse(x, y, 34, 7, 0, 0, 7); c.fill(); c.strokeStyle = '#a77a1c'; c.lineWidth = 2; c.stroke(); c.restore(); };
+    coin(COIN.x, COIN.y, 1);
+    // Sichtlinie / Lichtweg
+    const E = mu.eye;
+    if (mu.path) {
+      if (s.P) {
+        rayDraw(c, [COIN, s.P, E], s.vis ? 1 : 0.35);
+        if (s.vis) { dashedLine(c, s.P.x, s.P.y, s.A.x, s.A.y, 'rgba(255,210,90,.8)', 1.4, [5, 5]); dashedLine(c, s.P.x, s.P.y - 90, s.P.x, s.P.y + 90); }
+      } else rayDraw(c, [COIN, E], 0.35);
+    }
+    // Blicklinie über den Rand
+    const rim = { x: CUP.x0 - CUP.wall / 2, y: CUP.top };
+    if (!s.vis) dashedLine(c, E.x, E.y, E.x + (rim.x - E.x) * 2.2, E.y + (rim.y - E.y) * 2.2, 'rgba(255,255,255,.4)', 1.2, [4, 6]);
+    if (s.vis && s.P) coin(s.A.x, s.A.y, 0.55);
+    drawEye(c, E.x, E.y, Math.atan2(COIN.y - E.y, COIN.x - E.x), 1.4);
+    if (!o.lens) {
+      textAt(c, s.vis ? '👁 Ich sehe die Münze!' : '👁 Ich sehe die Münze nicht.', W - 20, 28, { align: 'right', size: 20, bold: true, color: s.vis ? '#4ade80' : '#f87171', bg: 'rgba(10,16,27,.85)' });
+      if (s.vis && s.P && mu.path) textAt(c, 'scheinbare Lage', s.A.x + 50, s.A.y - 18, { align: 'left', size: 13, color: '#ffd27a', bg: 'rgba(10,16,27,.75)' });
+      textAt(c, '☝ Auge verschieben', E.x, E.y - 44, { size: 13, color: '#97a7bd' });
+    }
+  }
+  function muenzeControls(b) {
+    b.append(sec('Münze in der Tasse',
+      uiRange('Wasser', 0, 236, 2, mu.level, v => { mu.level = v; }, { show: v => v === 0 ? 'leer' : v < 80 ? 'wenig' : v < 170 ? 'halb' : 'voll' }),
+      h('div', { class: 'btns' }, uiToggle('Lichtweg zeigen', mu.path, v => mu.path = v))));
+    b.append(remind('<b>Erinnerung:</b> Licht aus dem Wasser wird an der Oberfläche gebrochen. Unser Auge nimmt aber an, dass Licht immer <b>geradeaus</b> läuft.'));
+    b.append(info('Hinweise', 'Das Auge lässt sich verschieben. <b>Zu Hause ausprobieren:</b> Lege eine Münze in eine Tasse, geh so weit zurück, dass du sie gerade nicht mehr siehst – und lass jemanden Wasser eingießen.'));
+  }
+
+  /* ---------- Stab ---------- */
+  const sb = { level: 230, eye: { x: 120, y: 170 }, real: false, path: false, drag: false };
+  const TANK = { x0: 240, x1: 820, top: 260, bot: 640 };
+  const STICK = { a: { x: 360, y: 110 }, b: { x: 700, y: 610 } };
+  function drawStab(c, o) {
+    const yw = TANK.bot - (hypoHidden() ? 0 : sb.level);
+    water(c, TANK.x0, TANK.x1, yw, TANK.bot);
+    c.strokeStyle = 'rgba(220,235,255,.55)'; c.lineWidth = px(3);
+    c.beginPath(); c.moveTo(TANK.x0, TANK.top); c.lineTo(TANK.x0, TANK.bot); c.lineTo(TANK.x1, TANK.bot); c.lineTo(TANK.x1, TANK.top); c.stroke();
+    // Stab: Teil über Wasser
+    const t0 = Math.min(1, (yw - STICK.a.y) / (STICK.b.y - STICK.a.y));
+    const S0 = { x: STICK.a.x + (STICK.b.x - STICK.a.x) * t0, y: yw };
+    const stickLine = (pts, col, w, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); c.restore(); };
+    stickLine([STICK.a, S0], '#c98a4b', 14);
+    const app = [];
+    const E = sb.eye;
+    for (let i = 0; i <= 30; i++) {
+      const t = t0 + (1 - t0) * i / 30;
+      const Q = { x: STICK.a.x + (STICK.b.x - STICK.a.x) * t, y: STICK.a.y + (STICK.b.y - STICK.a.y) * t };
+      if (Q.y <= yw + 0.5) { app.push(Q); continue; }
+      const P = refractPoint(Q, E, yw); app.push(apparent(Q, E, P));
+    }
+    stickLine(app, '#c98a4b', 14);
+    if (sb.real) stickLine([S0, STICK.b], 'rgba(255,255,255,.75)', 3, [8, 8]);
+    if (sb.path) {
+      for (const t of [0.55, 0.8, 1]) {
+        const tt = t0 + (1 - t0) * t; const Q = { x: STICK.a.x + (STICK.b.x - STICK.a.x) * tt, y: STICK.a.y + (STICK.b.y - STICK.a.y) * tt };
+        const P = refractPoint(Q, E, yw); const A = apparent(Q, E, P);
+        rayDraw(c, [Q, P, E], 0.9); dashedLine(c, P.x, P.y, A.x, A.y, 'rgba(255,210,90,.7)', 1.2, [5, 5]);
+      }
+    }
+    drawEye(c, E.x, E.y, Math.atan2(S0.y - E.y, S0.x - E.x), 1.4);
+    if (!o.lens) {
+      textAt(c, '☝ Auge verschieben', E.x, E.y - 44, { size: 13, color: '#97a7bd' });
+      if (sb.real) textAt(c, 'so liegt der Stab wirklich', STICK.b.x + 12, STICK.b.y - 30, { align: 'left', size: 13, color: '#fff', bg: 'rgba(10,16,27,.75)' });
+    }
+  }
+  function stabControls(b) {
+    b.append(sec('Stab im Wasser',
+      uiRange('Wasserstand', 0, 360, 2, sb.level, v => { sb.level = v; }),
+      h('div', { class: 'btns' }, uiToggle('wirklicher Stab', sb.real, v => sb.real = v), uiToggle('Lichtwege', sb.path, v => sb.path = v))));
+    b.append(info('Hinweise', 'Das Auge lässt sich verschieben. Unser Gehirn nimmt an, dass Licht immer <b>geradeaus</b> läuft. Es verlängert die Lichtstrahlen, die ins Auge kommen, gerade nach hinten.'));
+  }
+
+  /* ---------- Speerfischen ---------- */
+  const fi = { fish: { x: 680, y: 560 }, eye: { x: 150, y: 170 }, reveal: false, spear: null, hits: 0, miss: 0, path: false };
+  const WY = 320;
+  function drawFish(c, x, y, a, col) {
+    c.save(); c.globalAlpha = a; c.translate(x, y); c.fillStyle = col;
+    c.beginPath(); c.ellipse(0, 0, 38, 16, 0, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(32, 0); c.lineTo(58, -16); c.lineTo(58, 16); c.closePath(); c.fill();
+    c.fillStyle = '#0b1220'; c.beginPath(); c.arc(-22, -4, 3.5, 0, 7); c.fill(); c.restore();
+  }
+  function fishApparent() { const P = refractPoint(fi.fish, fi.eye, WY); return { P, A: apparent(fi.fish, fi.eye, P) }; }
+  function drawFisch(c, o) {
+    c.fillStyle = '#3d5a2a'; c.fillRect(0, WY - 6, 260, 10);
+    water(c, 0, W, WY, H);
+    const { P, A } = fishApparent();
+    // Person am Ufer
+    c.fillStyle = '#ffd166'; c.beginPath(); c.arc(fi.eye.x - 10, fi.eye.y - 10, 26, 0, 7); c.fill();
+    c.fillRect(fi.eye.x - 30, fi.eye.y + 16, 40, 110);
+    drawEye(c, fi.eye.x + 4, fi.eye.y - 10, Math.atan2(A.y - fi.eye.y, A.x - fi.eye.x), 0.8);
+    drawFish(c, A.x, A.y, 0.95, '#ff9f43');
+    if (fi.reveal) { drawFish(c, fi.fish.x, fi.fish.y, 0.75, '#f472b6'); if (!o.lens) textAt(c, 'hier ist er wirklich', fi.fish.x, fi.fish.y + 34, { size: 13, color: '#f9a8d4', bg: 'rgba(10,16,27,.7)' }); }
+    if (fi.path || fi.reveal) { rayDraw(c, [fi.fish, P, fi.eye], 0.9); dashedLine(c, P.x, P.y, A.x, A.y, 'rgba(255,210,90,.8)', 1.3, [5, 5]); }
+    if (fi.spear) {
+      const s = fi.spear, L = Math.min(1, s.t) * s.len;
+      const tip = { x: fi.eye.x + s.ux * L, y: fi.eye.y + s.uy * L };
+      c.save(); c.strokeStyle = '#d9dde6'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(tip.x - s.ux * 130, tip.y - s.uy * 130); c.lineTo(tip.x, tip.y); c.stroke();
+      c.fillStyle = '#d9dde6'; c.beginPath(); c.moveTo(tip.x + s.ux * 16, tip.y + s.uy * 16); c.lineTo(tip.x - s.uy * 7, tip.y + s.ux * 7); c.lineTo(tip.x + s.uy * 7, tip.y - s.ux * 7); c.closePath(); c.fill(); c.restore();
+      if (s.t >= 1 && !o.lens) textAt(c, s.hit ? '🎯 Treffer!' : '💦 Daneben!', W / 2, 40, { size: 24, bold: true, color: s.hit ? '#4ade80' : '#f87171', bg: 'rgba(10,16,27,.85)' });
+    }
+    if (!o.lens) {
+      textAt(c, `Treffer: ${fi.hits}   daneben: ${fi.miss}`, W - 20, 26, { align: 'right', size: 15, bold: true, bg: 'rgba(10,16,27,.8)' });
+      if (!fi.spear) textAt(c, '☝ Tippe ins Wasser, um den Speer dorthin zu werfen', W / 2, WY + 30, { size: 15, color: '#ffd27a', bg: 'rgba(10,16,27,.7)' });
+    }
+  }
+  function fischControls(b) {
+    b.append(sec('Speerfischen',
+      btnRow(h('button', { class: 'btn pri', onclick: () => { fi.fish = { x: 520 + Math.random() * 330, y: 440 + Math.random() * 200 }; fi.reveal = false; fi.spear = null; renderPanel(); need(); } }, '🐟 Neuer Fisch')),
+      h('div', { class: 'btns' }, uiToggle('Wo ist er wirklich?', fi.reveal, v => fi.reveal = v), uiToggle('Lichtweg', fi.path, v => fi.path = v))));
+    b.append(remind('<b>Erinnerung:</b> Licht aus dem Wasser wird an der Oberfläche gebrochen. Unser Auge nimmt aber an, dass Licht immer <b>geradeaus</b> läuft.'));
+    b.append(info('Hinweise', 'Tippe ins Wasser – dorthin fliegt der Speer. Er fliegt <b>geradeaus</b> und wird im Wasser nicht abgelenkt.'));
+  }
+
+  st.animating = () => st.sub === 'fisch' && fi.spear && fi.spear.t < 1;
+  st.tick = dt => { if (fi.spear && fi.spear.t < 1) { fi.spear.t += dt * 1.6; if (fi.spear.t >= 1) { fi.spear.t = 1; if (fi.spear.hit) fi.hits++; else fi.miss++; fi.reveal = true; renderPanelIfCtl(); } } };
+  function renderPanelIfCtl() { if (S.ptab === 'ctl') renderPanel(); }
+  st.draw = (c, o) => { c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); if (st.sub === 'muenze') drawMuenze(c, o); else if (st.sub === 'stab') drawStab(c, o); else drawFisch(c, o); c.restore(); };
+  st.buildControls = b => { if (st.sub === 'muenze') muenzeControls(b); else if (st.sub === 'stab') stabControls(b); else fischControls(b); };
+  const eyeOf = () => st.sub === 'muenze' ? mu.eye : st.sub === 'stab' ? sb.eye : null;
+  st.hover = w => { const e = eyeOf(); return (e && Math.hypot(w.x - e.x, w.y - e.y) < 50) || (st.sub === 'fisch' && w.y > WY); };
+  st.pointerDown = w => {
+    const e = eyeOf();
+    if (e && Math.hypot(w.x - e.x, w.y - e.y) < 60) { st._dragEye = true; return true; }
+    if (st.sub === 'fisch' && w.y > WY + 5 && !(fi.spear && fi.spear.t < 1)) {
+      const dx = w.x - fi.eye.x, dy = w.y - fi.eye.y, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      // Abstand des wirklichen Fisches zur Speerlinie
+      const t = (fi.fish.x - fi.eye.x) * ux + (fi.fish.y - fi.eye.y) * uy;
+      const d = Math.abs((fi.fish.x - fi.eye.x) * uy - (fi.fish.y - fi.eye.y) * ux);
+      const hit = d < 26 && t > 0;
+      fi.spear = { ux, uy, len: hit ? t : Math.min(t + 60, 1100), t: 0, hit };
+      fi.reveal = false; need();
+      return false;
+    }
+    return false;
+  };
+  st.pointerMove = w => {
+    if (!st._dragEye) return;
+    if (st.sub === 'muenze') { mu.eye.x = clamp(w.x, 40, CUP.x0 - 60); mu.eye.y = clamp(w.y, 40, CUP.top - 20); }
+    else if (st.sub === 'stab') { sb.eye.x = clamp(w.x, 40, 330); sb.eye.y = clamp(w.y, 40, TANK.bot - sb.level - 40); }
+  };
+  st.pointerUp = () => { st._dragEye = false; };
+  st.tools = () => [];
+  st.tasksFor = sub => ({
+    muenze: { intro: 'Ein Zaubertrick mit Wasser.', items: [
+      'Siehst du die Münze, wenn die Tasse <b>leer</b> ist?',
+      'Gieße langsam Wasser ein. Was passiert?',
+      'Schalte den <b>Lichtweg</b> ein: Wie kommt das Licht von der Münze ins Auge?',
+      'Wo <b>scheint</b> die Münze zu liegen – höher oder tiefer als in Wirklichkeit?',
+    ] },
+    stab: { intro: 'Ist der Stab wirklich geknickt?', items: [
+      'Wie sieht der Stab im Wasser aus?',
+      'Zeige den <b>wirklichen Stab</b>. Was ist anders?',
+      'Verschiebe das Auge und ändere den Wasserstand. Wie verändert sich der Knick?',
+    ] },
+    fisch: { intro: 'Kannst du den Fisch treffen?', items: [
+      'Versuche, den Fisch mit dem Speer zu treffen. Ziele genau auf ihn!',
+      'Wo war der Fisch wirklich? Wohin musst du zielen?',
+      'Schalte den <b>Lichtweg</b> ein und erkläre, warum du danebenwirfst.',
+    ] },
+  })[sub];
+  st.hypoFor = sub => ({
+    muenze: {
+      setup: () => 'Am Boden einer <b>leeren Tasse</b> liegt eine Münze. Das Auge schaut so über den Rand, dass es die Münze <b>gerade nicht</b> sieht.',
+      q: 'Was passiert, wenn man Wasser in die Tasse gießt?',
+      opts: ['Die Münze bleibt unsichtbar.', 'Die Münze wird sichtbar.', 'Die Münze wird nur sichtbar, wenn die Tasse ganz voll ist.'],
+      correct: 1,
+      why: 'Das Licht von der Münze wird beim Austritt aus dem Wasser <b>vom Lot weg</b> gebrochen. So gelangt es über den Rand ins Auge. Die Münze scheint höher zu liegen.',
+    },
+    stab: {
+      setup: () => 'Ein <b>gerader Stab</b> steht schräg in einem <b>leeren</b> Becken. Gleich wird Wasser eingefüllt.',
+      q: 'Wie sieht der Stab aus, wenn Wasser im Becken ist?',
+      opts: ['Er sieht weiterhin gerade aus.', 'Er sieht an der Wasseroberfläche geknickt aus – der Teil im Wasser wirkt angehoben (flacher).', 'Er sieht geknickt aus – der Teil im Wasser wirkt tiefer (steiler).'],
+      correct: 1,
+      why: 'Das Licht vom Teil unter Wasser wird an der Oberfläche gebrochen. Das Auge verlängert die Strahlen geradlinig – darum scheint dieser Teil angehoben.',
+    },
+    fisch: {
+      setup: () => 'Du stehst am Ufer und siehst einen <b>Fisch im Wasser</b>. Du willst ihn mit einem Speer treffen. Der Speer fliegt geradeaus.',
+      q: 'Wohin musst du zielen?',
+      opts: ['Genau auf den Fisch, den ich sehe.', 'Etwas über den Fisch, den ich sehe.', 'Etwas unter den Fisch, den ich sehe.'],
+      correct: 2,
+      why: 'Der Fisch erscheint höher, als er wirklich ist. Der Speer fliegt geradeaus – darum muss man etwas tiefer zielen.',
+    },
+  })[sub];
+  st.quiz = [
+    { q: 'Eine Münze in einer leeren Tasse ist gerade nicht zu sehen. Man gießt Wasser ein. Was passiert?', opts: ['Die Münze bleibt unsichtbar.', 'Die Münze wird sichtbar, weil das Licht an der Wasseroberfläche gebrochen wird.', 'Die Münze wird sichtbar, weil Wasser sie anhebt.', 'Die Münze sieht kleiner aus.'], a: 1, why: 'Das Licht von der Münze wird beim Austritt aus dem Wasser vom Lot weg gebrochen. So gelangt es über den Rand ins Auge.' },
+    { q: 'Ein Stab steht schräg im Wasser und sieht geknickt aus. Warum?', opts: ['Der Stab wird im Wasser wirklich weich.', 'Das Licht vom Teil unter Wasser wird an der Oberfläche gebrochen. Dieser Teil erscheint höher.', 'Wasser vergrößert alles.', 'Der Stab spiegelt sich.'], a: 1, why: 'Das Auge verlängert die gebrochenen Lichtstrahlen geradlinig. Der Teil unter Wasser scheint darum angehoben zu sein.' },
+    { q: 'Wohin muss ein Fischer mit dem Speer zielen?', opts: ['Genau auf den Fisch, den er sieht', 'Etwas unter den Fisch, den er sieht', 'Etwas über den Fisch, den er sieht', 'Das ist egal.'], a: 1, why: 'Der Fisch erscheint höher, als er wirklich ist. Der Speer fliegt geradeaus – darum muss man tiefer zielen.' },
+  ];
+  if (SLIM) st.subtabs = st.subtabs.filter(t => t.id !== 'stab');
+  st.tipsFor = sub => ({
+    muenze: ['Das Auge lässt sich verschieben – probiere verschiedene Blickwinkel aus.', 'Gieße das Wasser langsam ein und achte genau auf den Moment, in dem die Münze auftaucht.', 'Schalte den <b>Lichtweg</b> ein: Er zeigt, wie das Licht von der Münze ins Auge kommt.', 'Die blasse Münze zeigt, wo die Münze zu liegen <b>scheint</b>.'],
+    fisch: ['Der Speer fliegt geradeaus – er wird im Wasser nicht abgelenkt.', 'Achte darauf, ob du zu hoch oder zu tief zielst.', 'Mit <b>„Wo ist er wirklich?“</b> siehst du die echte Lage des Fisches.', 'Mit <b>„Neuer Fisch“</b> kannst du es mehrmals probieren.'],
+  })[sub];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 1 – Grundlabor: Licht trifft auf eine Grenzfläche
+   ===================================================================== */
+(function () {
+  const C = { x: 500, y: 380 }, R = 270, RL = 196;
+  const st = {
+    id: 's1', num: 1, short: 'Grundlabor', title: 'Grundlabor – Licht trifft auf eine Grenzfläche',
+    top: 'luft', bot: 'wasser', theta: -40, dragging: false, pins: [],
+    world: () => ({ w: 1000, h: 760 }),
+    lensHome: () => ({ x: C.x + 120, y: C.y + 175 }),
+  };
+  const alphaOf = (t = st.theta) => { t = Math.abs(t); return t <= 90 ? t : 180 - t; };
+  const fromTop = (t = st.theta) => Math.abs(t) < 90;
+  const mIn = (p = st) => fromTop(p.theta) ? p.top : p.bot, mOut = (p = st) => fromTop(p.theta) ? p.bot : p.top;
+  const betaOf = (p = st) => { const b = snellOut(MEDIA[mIn(p)].n, MEDIA[mOut(p)].n, alphaOf(p.theta) * DEG); return b == null ? null : b / DEG; };
+  const posOf = t => ({ x: C.x + Math.sin(t * DEG) * RL, y: C.y - Math.cos(t * DEG) * RL });
+  // Richtung (Grad, im Uhrzeigersinn von oben) eines Strahls, der im Mittelpunkt mit Winkel b zum Lot weiterläuft
+  const outDir = (t, b) => { const sx = Math.sign(-Math.sin(t * DEG)) || 1; return fromTop(t) ? 180 - sx * b : sx * b; };
+
+  function scene() {
+    return { shapes: [shapeFrom([[-10, -10], [1010, -10], [1010, C.y], [-10, C.y]], MEDIA[st.top].n), shapeFrom([[-10, C.y], [1010, C.y], [1010, 770], [-10, 770]], MEDIA[st.bot].n)], n0: 1 };
+  }
+  const sameSnap = hs => hs.snap && hs.snap.theta === st.theta && hs.snap.top === st.top && hs.snap.bot === st.bot;
+
+  st.draw = function (c, o) {
+    const W = 1000, H = 760;
+    fillMedium(c, [[0, 0], [W, 0], [W, C.y], [0, C.y]], st.top, { edge: false });
+    fillMedium(c, [[0, C.y], [W, C.y], [W, H], [0, H]], st.bot, { edge: false });
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = px(2); c.beginPath(); c.moveTo(0, C.y); c.lineTo(W, C.y); c.stroke();
+    textAt(c, MEDIA[st.top].name, 18, 26, { align: 'left', size: 17, bold: true, color: '#cfe0f5' });
+    textAt(c, MEDIA[st.bot].name, 18, H - 24, { align: 'left', size: 17, bold: true, color: '#cfe0f5' });
+    dashedLine(c, C.x, C.y - R - 6, C.x, C.y + R + 6);
+    if (!o.lens) textAt(c, 'Lot', C.x + 8, C.y - R + 14, { align: 'left', size: 13, color: 'rgba(255,200,90,.95)' });
+    drawScale(c, C.x, C.y, R);
+    // gemerkte Strahlen
+    st.pins.forEach((p, i) => {
+      const lp = posOf(p.theta), b = betaOf(p);
+      const d = (b == null ? outDir(p.theta, 180 - alphaOf(p.theta)) : outDir(p.theta, b)) * DEG;
+      const col = PINCOL[i % PINCOL.length];
+      c.save(); c.strokeStyle = col; c.globalAlpha = .75; c.lineWidth = px(2); c.setLineDash([px(4), px(5)]);
+      c.beginPath(); c.moveTo(lp.x, lp.y); c.lineTo(C.x, C.y); c.lineTo(C.x + Math.sin(d) * (R - 8), C.y - Math.cos(d) * (R - 8)); c.stroke(); c.restore();
+      textAt(c, NUMS[i], C.x + Math.sin(d) * (R - 30), C.y - Math.cos(d) * (R - 30), { size: 16, bold: true, color: col, bg: 'rgba(10,16,27,.8)' });
+    });
+    const lp = posOf(st.theta);
+    const dx = C.x - lp.x, dy = C.y - lp.y;
+    const tr = trace(scene(), lp.x, lp.y, dx, dy, { thr: 0.004, maxDepth: 4, bounds: [0, 0, W, H] });
+    let segs = tr.segs;
+    if (hypoHidden()) segs = segs.filter(s => Math.hypot(s.x1 - C.x, s.y1 - C.y) > 1);
+    drawSegs(c, segs, null);
+    const hs = HS();
+    if (hs.cands && sameSnap(hs) && (S.ptab === 'hyp' || hs.revealed)) drawCandidates(c, C.x, C.y, hs.cands.map(b => outDir(st.theta, b) * DEG), R - 40);
+    drawLaser(c, lp.x, lp.y, Math.atan2(dy, dx), { active: st.dragging });
+    if (S.teacher.exact && !o.lens) {
+      const a = alphaOf(), b = betaOf();
+      textAt(c, `α = ${fmt(a, 0)}°   β = ${b == null ? '– (Totalreflexion)' : fmt(b, 1) + '°'}`, W - 16, H - 24, { align: 'right', size: 15, bg: 'rgba(10,16,27,.8)', color: '#ffb547' });
+    }
+    if (!o.lens && !st._moved && !hypoHidden()) textAt(c, '☝ Ziehe den Laser, um ihn zu drehen', lp.x, lp.y - 36, { size: 14, bg: 'rgba(10,16,27,.85)', color: '#ffb547' });
+  };
+  function setTheta(t) {
+    t = Math.round(t);
+    if (t > 180) t -= 360; if (t <= -180) t += 360;
+    const a = Math.abs(t); if (a > 85 && a < 95) t = Math.sign(t) * (a < 90 ? 85 : 95);
+    st.theta = t;
+  }
+  st.hover = w => { const d = Math.hypot(w.x - C.x, w.y - C.y); return d > 120 && d < R + 40; };
+  st.pointerDown = function (w) {
+    const d = Math.hypot(w.x - C.x, w.y - C.y);
+    if (d < 110 || d > R + 50) return false;
+    st.dragging = true; st._moved = true; st.pointerMove(w); return true;
+  };
+  st.pointerMove = function (w) { setTheta(Math.atan2(w.x - C.x, -(w.y - C.y)) / DEG); if (slider) slider._inp.value = alphaOf(); };
+  st.pointerUp = () => { st.dragging = false; };
+  let slider = null;
+
+  st.buildControls = function (b) {
+    b.append(sec('Aufbau',
+      uiSelect('Stoff oben', MKEYS, st.top, v => { st.top = v; renderPanel(); }),
+      uiSelect('Stoff unten', MKEYS, st.bot, v => { st.bot = v; renderPanel(); }),
+      slider = uiRange('Laser drehen', 0, 85, 1, alphaOf(), v => { const side = Math.sign(st.theta) || -1; setTheta(fromTop() ? side * v : side * (180 - v)); st._moved = true; }, { fine: true }),
+      uiRowChips('Licht kommt', [['top', 'von oben'], ['bot', 'von unten']], fromTop() ? 'top' : 'bot', k => {
+        const a = alphaOf(); const side = Math.sign(st.theta) || -1; setTheta(k === 'top' ? side * a : side * (180 - a)); renderPanel();
+      })));
+    b.append(sec('Lichtgeschwindigkeit', uiSpeeds([st.top, st.bot])));
+    if (st.pins.length) b.append(sec('Gemerkte Strahlen', ...st.pins.map((p, i) => h('div', { class: 'mini', style: `color:${PINCOL[i]}` }, `${NUMS[i]} ${MEDIA[mIn(p)].name} → ${MEDIA[mOut(p)].name}`)),
+      btnRow(h('button', { class: 'btn sm', onclick: () => { st.pins = []; renderPanel(); renderTools(); need(); } }, 'Alle löschen'))));
+    b.append(remind('<b>Begriffe:</b> Das <b>Lot</b> ist die gestrichelte Linie senkrecht zur Grenzfläche. <b>α</b> = Einfallswinkel, <b>β</b> = Brechungswinkel – beide werden zum Lot gemessen.'));
+    b.append(info('Hinweise', 'Winkel werden immer <b>zum Lot</b> gemessen: <b>α</b> = Einfallswinkel, <b>β</b> = Brechungswinkel. Lies sie an der Gradskala ab – die <b>Lupe</b> hilft. Mit <b>📌 Strahl merken</b> bleibt ein Strahl gestrichelt stehen, so kannst du vergleichen. Langer Balken = Licht ist schnell.'));
+  };
+  st.tools = () => [lensTool(),
+    { label: '📌 Strahl merken', title: 'Aktuellen Strahl gestrichelt stehen lassen', click: () => { if (st.pins.length >= 6) st.pins.shift(); st.pins.push({ theta: st.theta, top: st.top, bot: st.bot }); if (S.ptab === 'ctl') renderPanel(); } },
+  ];
+  st.hypoFor = () => ({
+    rays: true,
+    setup: () => `Ein Laser leuchtet <b>schräg ${fromTop() ? 'von oben' : 'von unten'}</b> auf die Grenzfläche. Das Licht kommt aus <b>${MEDIA[mIn()].name}</b> und trifft auf <b>${MEDIA[mOut()].name}</b>. Die gestrichelte Linie ist das Lot.`,
+    q: `Wie verläuft das Licht ${IN[mOut()]} weiter?`,
+    opts: ['der blaue Strahl', 'der grüne Strahl', 'der rosa Strahl'],
+    prepare: hs => {
+      const a = alphaOf(), b = betaOf();
+      if (st.top === st.bot) return 'Oben und unten ist derselbe Stoff. Wähle im Reiter <b>Versuch</b> zwei verschiedene Stoffe.';
+      if (a < 15) return 'Das Licht fällt fast senkrecht ein. Stelle im Reiter <b>Versuch</b> einen schrägeren Einfall ein (mindestens 15°).';
+      if (b == null) return 'Bei dieser Einstellung passiert etwas Besonderes – das untersuchst du in Station 2. Wähle einen kleineren Winkel.';
+      if (Math.abs(b - a) < 6) return 'Die beiden Stoffe sind sich zu ähnlich. Wähle Stoffe, die sich stärker unterscheiden.';
+      const wrong = b < a ? Math.min(84, a + (a - b) * 1.2) : Math.max(2, a - (b - a) * 1.2);
+      const cands = [b, a, wrong], order = [0, 1, 2].sort(() => Math.random() - 0.5);
+      hs.cands = order.map(i => cands[i]); hs.correct = order.indexOf(0);
+      hs.snap = { theta: st.theta, top: st.top, bot: st.bot };
+      const toward = b < a;
+      hs.why = `Von ${MEDIA[mIn()].name} in ${MEDIA[mOut()].name} wird das Licht <b>${toward ? 'zum Lot hin' : 'vom Lot weg'}</b> gebrochen, weil es ${IN[mOut()]} ${toward ? 'langsamer' : 'schneller'} ist. Einer der anderen Strahlen geht ungebrochen geradeaus.`;
+    },
+  });
+  st.tasksFor = () => ({
+    intro: 'Der Laser lässt sich drehen. Die gestrichelte Linie ist das Lot.',
+    items: [
+      'Lass den Laser <b>senkrecht</b> (α = 0°) auf das Wasser leuchten. Was passiert?',
+      'Stelle nacheinander mehrere Einfallswinkel ein. Lies jeweils <b>α</b> und <b>β</b> an der Gradskala ab und notiere sie.',
+      'Lass α gleich und verändere <b>nur den Stoff unten</b>. Wie ändert sich β? (Tipp: 📌 Strahl merken)',
+      'Lass das Licht <b>von unten</b> kommen (aus dem Wasser in die Luft). Was ist anders?',
+      'Schau auf den <b>schwachen zweiten Strahl</b>. Woher kommt er?',
+    ],
+  });
+  st.quiz = [
+    { q: 'Licht trifft von <b>Luft</b> auf <b>Glas</b>. Welcher Strahl zeigt den richtigen Verlauf im Glas?', img: (c, W, H) => quizScene(c, W, H, { top: 'luft', bot: 'glas', a: 50, cands: [50, 30.3, 68] }), opts: ['A', 'B', 'C'], a: 1, why: 'Glas ist optisch dichter als Luft. Das Licht wird darum <b>zum Lot hin</b> gebrochen: β ist kleiner als α. A wäre ungebrochen, C vom Lot weg.' },
+    { q: 'Was ist das <b>Lot</b>?', opts: ['Die Senkrechte auf der Grenzfläche im Auftreffpunkt', 'Die Grenzfläche selbst', 'Der gebrochene Lichtstrahl', 'Eine Linie parallel zum Lichtstrahl'], a: 0, why: 'Das Lot steht senkrecht (90°) auf der Grenzfläche. Von ihm aus misst man alle Winkel.' },
+    { q: 'Zwischen welchen Linien misst man den <b>Einfallswinkel α</b>?', opts: ['Zwischen einfallendem Strahl und Grenzfläche', 'Zwischen einfallendem Strahl und Lot', 'Zwischen gebrochenem Strahl und Lot', 'Zwischen Lot und Grenzfläche'], a: 1, why: 'α liegt zwischen dem einfallenden Strahl und dem Lot. Der Winkel zur Grenzfläche wäre 90° − α.' },
+    { q: 'Ein Lichtstrahl trifft <b>senkrecht</b> (α = 0°) auf eine Wasseroberfläche. Was passiert?', opts: ['Er wird stark zum Lot hin gebrochen.', 'Er wird vollständig reflektiert.', 'Er geht ohne Richtungsänderung weiter.', 'Er wird vom Lot weg gebrochen.'], a: 2, why: 'Bei senkrechtem Einfall gibt es keine Richtungsänderung. Ein kleiner Teil wird zurückgeworfen.' },
+    { q: 'Licht geht von Luft in Wasser. Der Einfallswinkel wird <b>größer</b>. Was passiert mit dem Brechungswinkel?', opts: ['Er wird kleiner.', 'Er wird größer, bleibt aber kleiner als α.', 'Er bleibt immer gleich.', 'Er wird größer als α.'], a: 1, why: 'Je größer α, desto größer β. Beim Übergang in den optisch dichteren Stoff bleibt β aber immer kleiner als α.' },
+    { q: 'Bei gleichem Einfallswinkel wird Licht von Luft in <b>Diamant</b> viel stärker gebrochen als von Luft in <b>Wasser</b>. Was bedeutet das?', opts: ['Diamant ist optisch dichter als Wasser.', 'Diamant ist optisch dünner als Wasser.', 'Im Diamant ist Licht schneller als im Wasser.', 'Das liegt nur an der Farbe des Diamanten.'], a: 0, why: 'Je stärker der Stoff das Licht (aus Luft kommend) zum Lot hin bricht, desto optisch dichter ist er – und desto langsamer ist das Licht darin.' },
+  ];
+  st.tipsFor = () => [
+    'Verändere immer nur <b>eine</b> Größe – zum Beispiel nur den Winkel oder nur den Stoff.',
+    'Stelle den Winkel genau mit den Knöpfen <b>+</b> und <b>−</b> ein.',
+    'Lies Winkel immer <b>zum Lot</b> ab (gestrichelte Linie) – nicht zur Grenzfläche.',
+    'Beginne bei 0° und gehe in gleichen Schritten weiter, z. B. immer 10°.',
+    'Die <b>Lupe</b> hilft beim genauen Ablesen. Du kannst sie verschieben.',
+    'Mit <b>„📌 Strahl merken“</b> bleiben Strahlen gestrichelt stehen – so kannst du vergleichen.',
+  ];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 2 – Umkehrung & Totalreflexion (Halbzylinder)
+   ===================================================================== */
+(function () {
+  const C = { x: 500, y: 370 }, R = 270, RL = 205, RC = 172;
+  const st = {
+    id: 's3', num: 2, short: 'Totalreflexion', title: 'Vom Glas in die Luft – Umkehrung & Totalreflexion',
+    mat: 'glas', out: 'luft', theta: 150, dragging: false, ghost: null, pins: [],
+    world: () => ({ w: 1000, h: 740 }),
+    lensHome: () => ({ x: C.x - 150, y: C.y - 170 }),
+  };
+  const fromBelow = () => Math.abs(st.theta) > 90;
+  const alphaOf = () => { const t = Math.abs(st.theta); return t <= 90 ? t : 180 - t; };
+  const nMat = () => MEDIA[st.mat].n, nOut = () => MEDIA[st.out].n;
+  const nIn = () => fromBelow() ? nMat() : nOut(), nOt = () => fromBelow() ? nOut() : nMat();
+  const betaOf = () => { const b = snellOut(nIn(), nOt(), alphaOf() * DEG); return b == null ? null : b / DEG; };
+  const crit = () => { const c = critAngle(nMat(), nOut()); return c == null ? null : c / DEG; };
+  const posOf = t => ({ x: C.x + Math.sin(t * DEG) * RL, y: C.y - Math.cos(t * DEG) * RL });
+  const outDir = (t, b) => { const sx = Math.sign(-Math.sin(t * DEG)) || 1; return Math.abs(t) > 90 ? sx * b : 180 - sx * b; };
+  function laserPos() { const t = st.theta * DEG; return { x: C.x + Math.sin(t) * RL, y: C.y - Math.cos(t) * RL }; }
+  function halfDisc() {
+    const pts = [], arcs = [];
+    const N = 180;
+    for (let i = 0; i <= N; i++) { const t = i / N * Math.PI; pts.push([C.x + Math.cos(t) * RC, C.y + Math.sin(t) * RC]); if (i < N) arcs.push([C.x, C.y]); }
+    arcs.push(null);
+    return shapeFrom(pts, nMat(), { arcs });
+  }
+  function scene() {
+    const sc = { shapes: [], n0: nOut() };
+    sc.shapes.push(halfDisc());
+    return sc;
+  }
+  st.draw = function (c, o) {
+    const W = 1000, H = 740;
+    if (st.out !== 'luft') fillMedium(c, [[0, 0], [W, 0], [W, H], [0, H]], st.out, { edge: false });
+    // Halbzylinder
+    c.save(); c.beginPath(); c.moveTo(C.x + RC, C.y); c.arc(C.x, C.y, RC, 0, Math.PI); c.closePath();
+    c.fillStyle = MEDIA[st.mat].fill; c.fill(); c.strokeStyle = MEDIA[st.mat].edge; c.lineWidth = px(2); c.stroke(); c.restore();
+    c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = px(1); c.beginPath(); c.moveTo(0, C.y); c.lineTo(W, C.y); c.stroke();
+    textAt(c, `Halbzylinder aus ${MEDIA[st.mat].name}`, C.x, C.y + RC + 22, { size: 15, bold: true, color: '#cfe0f5' });
+    textAt(c, MEDIA[st.out].name, 18, 26, { align: 'left', size: 17, bold: true, color: '#cfe0f5' });
+    dashedLine(c, C.x, C.y - R - 6, C.x, C.y + R + 6);
+    drawScale(c, C.x, C.y, R);
+    st.pins.forEach((p, i) => {
+      const lp = posOf(p.theta), a = Math.abs(p.theta) <= 90 ? Math.abs(p.theta) : 180 - Math.abs(p.theta);
+      const n1 = Math.abs(p.theta) > 90 ? MEDIA[p.mat].n : MEDIA[p.out].n, n2 = Math.abs(p.theta) > 90 ? MEDIA[p.out].n : MEDIA[p.mat].n;
+      const bb = snellOut(n1, n2, a * DEG); const d = (bb == null ? outDir(p.theta, 180 - a) : outDir(p.theta, bb / DEG)) * DEG;
+      const col = PINCOL[i % PINCOL.length];
+      c.save(); c.strokeStyle = col; c.globalAlpha = .75; c.lineWidth = px(2); c.setLineDash([px(4), px(5)]);
+      c.beginPath(); c.moveTo(lp.x, lp.y); c.lineTo(C.x, C.y); c.lineTo(C.x + Math.sin(d) * (R - 8), C.y - Math.cos(d) * (R - 8)); c.stroke(); c.restore();
+      textAt(c, NUMS[i], C.x + Math.sin(d) * (R - 30), C.y - Math.cos(d) * (R - 30), { size: 16, bold: true, color: col, bg: 'rgba(10,16,27,.8)' });
+    });
+    if (st.ghost) { c.save(); c.globalAlpha = .35; drawLaser(c, st.ghost.x, st.ghost.y, Math.atan2(C.y - st.ghost.y, C.x - st.ghost.x)); c.restore(); if (!o.lens) textAt(c, 'vorher', st.ghost.x, st.ghost.y + 26, { size: 12, color: '#97a7bd' }); }
+    const lp = laserPos(); const dx = C.x - lp.x, dy = C.y - lp.y;
+    const tr = trace(scene(), lp.x, lp.y, dx, dy, { thr: 0.006, maxDepth: 6, bounds: [0, 0, W, H] });
+    let segs = tr.segs;
+    if (hypoHidden()) {
+      const ex = C.x - dx / Math.hypot(dx, dy) * RC, ey = C.y - dy / Math.hypot(dx, dy) * RC;
+      segs = segs.filter(s => { const d = Math.hypot(s.x1 - C.x, s.y1 - C.y); return d > 1 && !(Math.abs(d - RC) < 3 && Math.hypot(s.x1 - ex, s.y1 - ey) > 5); });
+    }
+    drawSegs(c, segs, null);
+    const hs = HS();
+    if (hs.cands && hs.snap && hs.snap.theta === st.theta && hs.snap.mat === st.mat && hs.snap.out === st.out && (S.ptab === 'hyp' || hs.revealed)) drawCandidates(c, C.x, C.y, hs.cands.map(b => outDir(st.theta, b) * DEG), R - 40);
+    drawLaser(c, lp.x, lp.y, Math.atan2(dy, dx), { active: st.dragging });
+    if (!o.lens && !hypoHidden()) {
+      // Helligkeitsanzeige
+      const a = alphaOf() * DEG; const Rf = fresnelR(nIn(), nOt(), Math.cos(a));
+      const bx = W - 220, by = H - 96;
+      c.save(); c.fillStyle = 'rgba(10,16,27,.85)'; roundRect(c, bx - 10, by - 26, 222, 116, 10); c.fill(); c.restore();
+      textAt(c, 'Helligkeit der Strahlen', bx, by - 10, { align: 'left', size: 13, color: '#97a7bd' });
+      const bar = (y, lab, v, col) => {
+        textAt(c, lab, bx, y, { align: 'left', size: 13 });
+        c.fillStyle = '#2a3b52'; c.fillRect(bx + 92, y - 7, 106, 14);
+        c.fillStyle = col; c.fillRect(bx + 92, y - 7, 106 * v, 14);
+      };
+      bar(by + 18, 'gebrochen', Math.sqrt(1 - Rf), '#ff6a6a');
+      bar(by + 44, 'reflektiert', Math.sqrt(Rf), '#fde68a');
+      if (Rf > 0.999) textAt(c, 'Kein Licht tritt mehr aus!', bx, by + 72, { align: 'left', size: 13, bold: true, color: '#ffb547' });
+      if (S.teacher.exact) {
+        const b = betaOf(), g = crit();
+        textAt(c, `α = ${fmt(alphaOf(), 1)}°   β = ${b == null ? '–' : fmt(b, 1) + '°'}   Grenzwinkel = ${g == null ? '–' : fmt(g, 1) + '°'}`, 16, H - 20, { align: 'left', size: 14, bg: 'rgba(10,16,27,.8)', color: '#ffb547' });
+      }
+      if (!st._moved) textAt(c, '☝ Ziehe den Laser', lp.x, lp.y + 34, { size: 14, bg: 'rgba(10,16,27,.85)', color: '#ffb547' });
+    }
+  };
+  function setTheta(t, exact) {
+    if (!exact) t = Math.round(t);
+    if (t > 180) t -= 360; if (t <= -180) t += 360;
+    const a = Math.abs(t); if (a > 85 && a < 95) t = Math.sign(t) * (a < 90 ? 85 : 95);
+    st.theta = t;
+  }
+  st.hover = w => { const d = Math.hypot(w.x - C.x, w.y - C.y); return d > RC + 5 && d < R + 40; };
+  st.pointerDown = function (w) {
+    const d = Math.hypot(w.x - C.x, w.y - C.y);
+    if (d < RC - 30 || d > R + 50) return false;
+    st.dragging = true; st._moved = true; st.ghost = null; st.pointerMove(w); return true;
+  };
+  st.pointerMove = w => { setTheta(Math.atan2(w.x - C.x, -(w.y - C.y)) / DEG); if (slider) slider._inp.value = alphaOf(); };
+  st.pointerUp = () => { st.dragging = false; };
+  let slider = null;
+  st.buildControls = function (b) {
+    b.append(sec('Aufbau',
+      uiSelect('Halbzylinder', ['wasser', 'plexi', 'glas', 'diamant'], st.mat, v => { st.mat = v; st.ghost = null; renderPanel(); }),
+      uiSelect('außen herum', ['luft', 'wasser'], st.out, v => { st.out = v; st.ghost = null; renderPanel(); }),
+      slider = uiRange('Laser drehen', 0, 85, 1, alphaOf(), v => { const s = Math.sign(st.theta) || 1; setTheta(fromBelow() ? s * (180 - v) : s * v); st._moved = true; st.ghost = null; }, { fine: true }),
+      uiRowChips('Licht kommt', [['in', 'von innen'], ['out', 'von außen']], fromBelow() ? 'in' : 'out', k => {
+        const a = alphaOf(), s = Math.sign(st.theta) || 1; setTheta(k === 'in' ? s * (180 - a) : s * a); st.ghost = null; renderPanel();
+      }),
+      btnRow(h('button', { class: 'btn', onclick: reverse }, '⇄ Lichtweg umkehren'))));
+    b.append(sec('Lichtgeschwindigkeit', uiSpeeds([st.mat, st.out])));
+    if (st.pins.length) b.append(sec('Gemerkte Strahlen', ...st.pins.map((p, i) => h('div', { class: 'mini', style: `color:${PINCOL[i]}` }, `${NUMS[i]} ${MEDIA[p.mat].name}, außen ${MEDIA[p.out].name}`)),
+      btnRow(h('button', { class: 'btn sm', onclick: () => { st.pins = []; renderPanel(); need(); } }, 'Alle löschen'))));
+    b.append(remind('<b>Begriffe:</b> <b>Grenzwinkel</b> = der Einfallswinkel, ab dem gerade kein Licht mehr austritt. <b>Totalreflexion</b> = das ganze Licht wird an der Grenzfläche zurückgeworfen.'));
+    b.append(info('Hinweise', 'Das Licht läuft genau auf den <b>Mittelpunkt</b> zu. Am runden Rand trifft es senkrecht auf – dort wird es nicht gebrochen. Gebrochen wird nur an der <b>geraden Fläche</b>. Der <b>Grenzwinkel</b> ist der Einfallswinkel, bei dem gerade eben kein Licht mehr austritt. Vergrößere α dazu langsam mit <b>+</b>.'));
+  };
+  function reverse() {
+    const b = betaOf();
+    if (b == null) { toast('Bei Totalreflexion kommt kein Licht heraus – hier gibt es nichts umzukehren.'); return; }
+    const s = Math.sign(st.theta) || 1;
+    st.ghost = laserPos();
+    if (fromBelow()) setTheta(-s * b, true); else setTheta(-s * (180 - b), true);
+    st._moved = true; renderPanel(); need();
+    toast('Der Laser leuchtet jetzt von dort, wo vorher das Licht herauskam. Wohin läuft das Licht?', 3600);
+  }
+  st.tools = () => [lensTool(),
+    { label: '📌 Strahl merken', click: () => { if (st.pins.length >= 6) st.pins.shift(); st.pins.push({ theta: st.theta, mat: st.mat, out: st.out }); if (S.ptab === 'ctl') renderPanel(); } }];
+  st.hypoFor = () => ({
+    rays: true,
+    setup: () => fromBelow()
+      ? `Das Licht läuft im <b>Halbzylinder aus ${MEDIA[st.mat].name}</b> zum Mittelpunkt und trifft dort schräg auf die gerade Fläche. Dahinter ist <b>${MEDIA[st.out].name}</b>.`
+      : `Das Licht kommt aus <b>${MEDIA[st.out].name}</b> und trifft schräg auf die gerade Fläche des <b>Halbzylinders aus ${MEDIA[st.mat].name}</b>.`,
+    q: 'Was passiert mit dem Licht an der geraden Fläche?',
+    opts: ['der blaue Strahl', 'der grüne Strahl', 'der rosa Strahl', 'Es tritt gar kein Licht aus.'],
+    prepare: hs => {
+      const a = alphaOf(), b = betaOf();
+      if (!fromBelow()) return 'Für diese Hypothese muss das Licht <b>aus dem Zylinder</b> kommen. Stelle das im Reiter <b>Versuch</b> ein.';
+      if (MEDIA[st.mat].n <= MEDIA[st.out].n) return 'Wähle für den Zylinder einen optisch dichteren Stoff als außen herum.';
+      if (a < 15) return 'Stelle im Reiter <b>Versuch</b> einen schrägeren Einfall ein (mindestens 15°).';
+      let cands;
+      if (b != null) {
+        if (b - a < 6) return 'Wähle einen größeren Einfallswinkel – sonst ist der Unterschied kaum zu sehen.';
+        cands = [b, a, Math.max(3, a - (b - a))];
+        hs.why = `Von ${MEDIA[st.mat].name} in ${MEDIA[st.out].name} wird das Licht <b>vom Lot weg</b> gebrochen – β ist größer als α. Ein Teil wird außerdem reflektiert.`;
+      } else {
+        cands = [Math.min(84, a + 25), a, Math.max(5, a - 20)];
+        hs.why = 'Der Einfallswinkel ist größer als der <b>Grenzwinkel</b>. Es tritt kein Licht aus – alles wird reflektiert: <b>Totalreflexion</b>!';
+      }
+      const order = [0, 1, 2].sort(() => Math.random() - 0.5);
+      hs.cands = order.map(i => cands[i]); hs.correct = b != null ? order.indexOf(0) : 3;
+      hs.snap = { theta: st.theta, mat: st.mat, out: st.out };
+    },
+  });
+  st.tasksFor = () => ({
+    intro: 'Jetzt kommt das Licht aus dem Zylinder und geht in die Luft.',
+    items: [
+      'Wird das Licht beim Übergang vom Glas in die Luft <b>zum Lot hin</b> oder <b>vom Lot weg</b> gebrochen?',
+      'Warum knickt das Licht am <b>runden Rand</b> des Zylinders nicht ab?',
+      'Vergrößere α langsam. Beobachte die <b>Helligkeit</b> beider Strahlen.',
+      'Finde den <b>Grenzwinkel</b> für Wasser, Glas und Diamant und notiere ihn.',
+      'Teste <b>⇄ Lichtweg umkehren</b>. Läuft das Licht denselben Weg zurück?',
+      'Lass das Licht <b>von außen</b> auf die gerade Fläche fallen. Gibt es dann auch Totalreflexion?',
+      'Lege den Zylinder ins <b>Wasser</b> (außen herum). Was ändert sich am Grenzwinkel?',
+    ],
+  });
+  st.quiz = [
+    { q: 'Licht kommt aus <b>Glas</b> (unten) und tritt in die <b>Luft</b> aus. Welcher Strahl ist richtig?', img: (c, W, H) => quizScene(c, W, H, { top: 'luft', bot: 'glas', a: 30, from: 'bot', cands: [49.5, 30, 15] }), opts: ['A', 'B', 'C'], a: 0, why: 'Beim Übergang in den optisch dünneren Stoff wird das Licht <b>vom Lot weg</b> gebrochen: β ist größer als α.' },
+    { q: 'Was versteht man unter <b>Totalreflexion</b>?', opts: ['Das Licht wird an einem Spiegel reflektiert.', 'Das Licht wird an der Grenzfläche vollständig zurückgeworfen, es tritt nichts aus.', 'Das Licht wird vollständig verschluckt.', 'Das Licht geht ungebrochen durch die Grenzfläche.'], a: 1, why: 'Bei der Totalreflexion wird das gesamte Licht an der Grenzfläche zurückgeworfen – ganz ohne Spiegel.' },
+    { q: 'Wann kann Totalreflexion auftreten?', opts: ['Beim Übergang von Luft in Glas, wenn α groß ist', 'Beim Übergang vom optisch dichteren in den optisch dünneren Stoff, wenn α größer als der Grenzwinkel ist', 'Immer, wenn das Licht senkrecht auftrifft', 'Nur an Spiegeln'], a: 1, why: 'Nur auf dem Weg vom optisch dichteren in den dünneren Stoff wird das Licht vom Lot weg gebrochen. Ab dem Grenzwinkel würde es „über 90°“ gebrochen – darum wird es ganz reflektiert.' },
+    { q: 'Der Grenzwinkel für Wasser → Luft beträgt etwa 49°. Licht trifft im Wasser mit α = 60° auf die Oberfläche. Welcher Strahl ist richtig?', img: (c, W, H) => quizScene(c, W, H, { top: 'luft', bot: 'wasser', a: 60, from: 'bot', cands: [80, 45], reflect: true, reflectLabel: 'C' }), opts: ['A', 'B', 'C'], a: 2, why: '60° ist größer als der Grenzwinkel. Es tritt kein Licht aus – es wird vollständig reflektiert (C).' },
+    { q: 'Diamant hat zur Luft einen Grenzwinkel von nur etwa 24°. Was bedeutet das?', opts: ['Im Diamant wird Licht nur selten totalreflektiert.', 'Schon bei kleinen Winkeln wird Licht im Diamant totalreflektiert – er funkelt stark.', 'Diamant lässt kein Licht hinein.', 'Diamant ist optisch dünner als Luft.'], a: 1, why: 'Je kleiner der Grenzwinkel, desto öfter wird das Licht im Inneren totalreflektiert. Darum funkeln geschliffene Diamanten so.' },
+    { q: 'Warum benutzt man für den Versuch einen <b>Halbzylinder</b>?', opts: ['Weil er besonders schön aussieht', 'Licht, das zum Mittelpunkt läuft, trifft senkrecht auf den runden Rand und wird dort nicht gebrochen.', 'Weil Licht im Halbzylinder schneller ist', 'Weil man so Totalreflexion verhindert'], a: 1, why: 'So wird das Licht nur an der geraden Fläche gebrochen und man kann α und β genau messen.' },
+  ];
+  st.tipsFor = () => [
+    'Das Licht läuft immer zum Mittelpunkt. Am runden Rand wird es nicht abgelenkt.',
+    'Suchst du den Grenzwinkel? Vergrößere den Winkel ganz langsam mit <b>+</b>.',
+    'Beobachte die <b>Helligkeitsanzeige</b> unten rechts.',
+    'Mit <b>„⇄ Lichtweg umkehren“</b> testest du, ob das Licht denselben Weg zurückläuft.',
+    'Verändere immer nur <b>eine</b> Größe – den Winkel <b>oder</b> den Stoff.',
+    'Mit <b>„📌 Strahl merken“</b> kannst du verschiedene Einstellungen vergleichen.',
+  ];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 3 – Modellwerkstatt: Rad-Modell, Läuferkette/Wellen, Rettungsschwimmer
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 700, YB = 340;
+  const GROUND = {
+    asphalt: { name: 'Asphalt', v: 1.0, col: '#3a3f47', speck: '#555b65', label: 'glatt – schnell' },
+    rasen:   { name: 'Rasen',   v: 0.72, col: '#2c5a2c', speck: '#4a8a3c', label: 'mittel' },
+    sand:    { name: 'Sand',    v: 0.5, col: '#9b7a3f', speck: '#c9a65e', label: 'weich – langsam' },
+  };
+  const patterns = {};
+  function groundPattern(c, key) {
+    if (patterns[key]) return patterns[key];
+    const g = GROUND[key]; const pc = document.createElement('canvas'); pc.width = pc.height = 64;
+    const q = pc.getContext('2d'); q.fillStyle = g.col; q.fillRect(0, 0, 64, 64);
+    let seed = key.length * 97;
+    const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    for (let i = 0; i < 140; i++) {
+      q.fillStyle = g.speck; q.globalAlpha = 0.3 + rnd() * 0.5;
+      if (key === 'rasen') { q.fillRect(rnd() * 64, rnd() * 64, 1.4, 4 + rnd() * 3); }
+      else q.fillRect(rnd() * 64, rnd() * 64, 1.6, 1.6);
+    }
+    return (patterns[key] = c.createPattern(pc, 'repeat'));
+  }
+
+  const st = {
+    id: 's2', num: 3, short: 'Modelle', title: 'Modellwerkstatt – Warum wird Licht gebrochen?',
+    subtabs: [{ id: 'rad', label: 'Rad-Modell' }, { id: 'wellen', label: 'Läuferkette & Wellen' }, { id: 'retter', label: 'Rettungsschwimmer' }],
+    sub: 'rad',
+    world: () => ({ w: W, h: H }),
+  };
+
+  /* ---------------- Rad-Modell ---------------- */
+  const rad = { alpha: 40, bot: 'sand', reverse: false, slow: false, run: false, cart: null, trails: [], cross: null, L: 110, done: false };
+  function radReset() {
+    const up = rad.reverse;
+    const a = rad.alpha * DEG;
+    const psi = up ? Math.PI - a : a;
+    const d = { x: Math.sin(psi), y: Math.cos(psi) };
+    const D0 = 320;
+    rad.cart = { x: W / 2 - d.x * D0 - (up ? -0 : 0), y: YB - d.y * D0, psi };
+    rad.trails = []; rad.cross = null; rad.done = false;
+  }
+  function vAt(y) { return GROUND[y < YB ? 'asphalt' : rad.bot].v; }
+  function radStep(dt) {
+    const c = rad.cart; if (!c || rad.done) return;
+    const base = 170 * (rad.slow ? 0.35 : 1);
+    const n = 8; dt /= n;
+    for (let k = 0; k < n; k++) {
+      const d = { x: Math.sin(c.psi), y: Math.cos(c.psi) }, p = { x: Math.cos(c.psi), y: -Math.sin(c.psi) };
+      const A = { x: c.x + p.x * rad.L / 2, y: c.y + p.y * rad.L / 2 }, B = { x: c.x - p.x * rad.L / 2, y: c.y - p.y * rad.L / 2 };
+      const vA = vAt(A.y) * base, vB = vAt(B.y) * base;
+      const v = (vA + vB) / 2;
+      const oy = c.y;
+      c.x += d.x * v * dt; c.y += d.y * v * dt; c.psi += (vB - vA) / rad.L * dt;
+      if (!rad.cross && (oy - YB) * (c.y - YB) <= 0) rad.cross = { x: c.x, y: YB };
+    }
+    const d = { x: Math.sin(c.psi), y: Math.cos(c.psi) }, p = { x: Math.cos(c.psi), y: -Math.sin(c.psi) };
+    rad.trails.push([c.x, c.y, c.x + p.x * rad.L / 2, c.y + p.y * rad.L / 2, c.x - p.x * rad.L / 2, c.y - p.y * rad.L / 2]);
+    if (rad.trails.length > 3000) rad.trails.shift();
+    if (c.x < -60 || c.x > W + 60 || c.y < -60 || c.y > H + 60) { rad.done = true; rad.run = false; renderPanelIfCtl(); }
+  }
+  function renderPanelIfCtl() { if (S.ptab === 'ctl') renderPanel(); }
+  function drawGround(c) {
+    c.fillStyle = groundPattern(c, 'asphalt'); c.fillRect(0, 0, W, YB);
+    c.fillStyle = groundPattern(c, rad.bot); c.fillRect(0, YB, W, H - YB);
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = px(2); c.beginPath(); c.moveTo(0, YB); c.lineTo(W, YB); c.stroke();
+    textAt(c, `Asphalt (${GROUND.asphalt.label})`, 16, 24, { align: 'left', size: 16, bold: true, bg: 'rgba(0,0,0,.45)' });
+    textAt(c, `${GROUND[rad.bot].name} (${GROUND[rad.bot].label})`, 16, H - 22, { align: 'left', size: 16, bold: true, bg: 'rgba(0,0,0,.45)' });
+  }
+  function drawWheel(c, x, y, psi, slow) {
+    c.save(); c.translate(x, y); c.rotate(-psi);
+    roundRect(c, -px(0) - 9, -18, 18, 36, 5);
+    c.fillStyle = slow ? '#e08a2c' : '#20242b'; c.fill(); c.strokeStyle = '#9aa3b2'; c.lineWidth = 2; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.25)'; for (let i = -14; i <= 14; i += 7) c.fillRect(-9, i, 18, 2);
+    c.restore();
+  }
+  function drawRad(c, o) {
+    drawGround(c);
+    const cr = rad.cross || { x: W / 2, y: YB };
+    dashedLine(c, cr.x, YB - 250, cr.x, YB + 250);
+    if (rad.trails.length > 1) {
+      c.save(); c.lineWidth = px(2); c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([px(3), px(5)]);
+      for (const k of [2, 4]) { c.beginPath(); rad.trails.forEach((t, i) => i ? c.lineTo(t[k], t[k + 1]) : c.moveTo(t[k], t[k + 1])); c.stroke(); }
+      c.restore();
+      if (rad.ray) { const segs = []; for (let i = 1; i < rad.trails.length; i++) segs.push({ x1: rad.trails[i - 1][0], y1: rad.trails[i - 1][1], x2: rad.trails[i][0], y2: rad.trails[i][1], I: 1 }); drawSegs(c, segs, null, { w: 2.6 }); }
+    }
+    const k = rad.cart; if (!k) return;
+    const d = { x: Math.sin(k.psi), y: Math.cos(k.psi) }, p = { x: Math.cos(k.psi), y: -Math.sin(k.psi) };
+    const A = { x: k.x + p.x * rad.L / 2, y: k.y + p.y * rad.L / 2 }, B = { x: k.x - p.x * rad.L / 2, y: k.y - p.y * rad.L / 2 };
+    c.save(); c.strokeStyle = '#c8d0dc'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(A.x, A.y); c.lineTo(B.x, B.y); c.stroke(); c.restore();
+    drawWheel(c, A.x, A.y, k.psi, vAt(A.y) < 1); drawWheel(c, B.x, B.y, k.psi, vAt(B.y) < 1);
+    c.save(); c.strokeStyle = '#ffb547'; c.fillStyle = '#ffb547'; c.lineWidth = px(3);
+    const tx = k.x + d.x * 60, ty = k.y + d.y * 60;
+    c.beginPath(); c.moveTo(k.x, k.y); c.lineTo(tx, ty); c.stroke();
+    c.beginPath(); c.moveTo(tx + d.x * 12, ty + d.y * 12); c.lineTo(tx + p.x * 8, ty + p.y * 8); c.lineTo(tx - p.x * 8, ty - p.y * 8); c.closePath(); c.fill();
+    c.restore();
+    if (!o.lens) {
+      if (vAt(A.y) !== vAt(B.y)) textAt(c, rad.reverse ? 'Ein Rad ist schon schneller!' : 'Ein Rad ist schon langsamer!', k.x, k.y - 70 * (rad.reverse ? -1 : 1), { size: 15, bg: 'rgba(10,16,27,.85)', color: '#ffb547' });
+      if (S.teacher.exact && rad.done) {
+        const a1 = rad.alpha, a2 = Math.abs(((rad.reverse ? Math.PI - k.psi : k.psi) / DEG));
+        textAt(c, `vorher ${fmt(a1, 0)}°, nachher ${fmt(a2, 1)}° zum Lot`, W - 16, 24, { align: 'right', size: 15, bg: 'rgba(10,16,27,.8)', color: '#ffb547' });
+      }
+    }
+  }
+  function radControls(b) {
+    b.append(sec('Rad-Modell',
+      uiRange('Winkel zum Lot', 0, 65, 1, rad.alpha, v => { rad.alpha = v; rad.run = false; radReset(); }, { show: v => v + '°', fine: true }),
+      uiSelect('Untergrund', ['rasen', 'sand', 'asphalt'], rad.bot, v => { rad.bot = v; rad.run = false; radReset(); renderPanel(); }, { labels: { rasen: 'Rasen (mittel)', sand: 'Sand (langsam)', asphalt: 'Asphalt (gleich)' } }),
+      uiRowChips('Richtung', [['down', 'auf ' + GROUND[rad.bot].name], ['up', 'auf Asphalt']], rad.reverse ? 'up' : 'down', k => { rad.reverse = k === 'up'; rad.run = false; radReset(); renderPanel(); }),
+      btnRow(
+        h('button', { class: 'btn pri', onclick: () => { if (rad.done) radReset(); rad.run = !rad.run; renderPanel(); need(); } }, rad.run ? '⏸ Pause' : rad.done ? '↻ Noch mal' : '▶ Start'),
+        h('button', { class: 'btn', onclick: () => { if (rad.done) radReset(); rad.run = false; for (let i = 0; i < 6; i++) radStep(1 / 60); renderPanel(); need(); } }, 'Schritt'),
+        h('button', { class: 'btn', onclick: () => { rad.run = false; radReset(); renderPanel(); need(); } }, '↺')),
+      h('div', { class: 'btns' }, uiToggle('Zeitlupe', rad.slow, v => rad.slow = v), uiToggle('Weg als Lichtstrahl', !!rad.ray, v => rad.ray = v))));
+    b.append(remind('<b>Erinnerung:</b> Der Sand steht für einen optisch dichteren Stoff – dort geht es langsamer voran, so wie Licht in Glas oder Wasser langsamer ist.'));
+    b.append(info('Modell und Wirklichkeit', '<b>Asphalt</b> (schnell) ↔ Luft, optisch dünn<br><b>Sand</b> (langsam) ↔ Glas, Wasser – optisch dichter<br><b>Fahrtrichtung</b> der Achse ↔ Lichtstrahl<br><br><b>Grenzen des Modells:</b> Licht hat keine Räder! Das Modell zeigt nur, <i>warum</i> eine andere Geschwindigkeit zu einem Knick führt. Dass ein Teil des Lichts reflektiert wird, erklärt es nicht.'));
+  }
+
+  /* ---------------- Läuferkette & Wellenfronten ---------------- */
+  const wv = { alpha: 40, bot: 'wasser', mode: 'kette', wavelets: false, rays: true, slow: false, run: true, t: 0 };
+  const WV = { v1: 110, lam: 64, K: 13, Wb: 300, D0: 470 };
+  function wvGeom() {
+    const a = wv.alpha * DEG; const n2 = MEDIA[wv.bot].n;
+    const d1 = { x: Math.sin(a), y: Math.cos(a) }, p1 = { x: Math.cos(a), y: -Math.sin(a) };
+    const b = Math.asin(Math.sin(a) / n2); const d2 = { x: Math.sin(b), y: Math.cos(b) };
+    return { d1, p1, d2, v2: WV.v1 / n2, T: WV.lam / WV.v1 };
+  }
+  function particle(g, i, s) {
+    const q = (i - (WV.K - 1) / 2) * (WV.Wb / (WV.K - 1));
+    const Sx = W / 2 - g.d1.x * WV.D0 + g.p1.x * q, Sy = YB - g.d1.y * WV.D0 + g.p1.y * q;
+    const sh = (YB - Sy) / (WV.v1 * g.d1.y);
+    const Hx = Sx + g.d1.x * WV.v1 * sh;
+    if (s <= sh) return { x: Sx + g.d1.x * WV.v1 * s, y: Sy + g.d1.y * WV.v1 * s, sh, Hx, inB: false };
+    return { x: Hx + g.d2.x * g.v2 * (s - sh), y: YB + g.d2.y * g.v2 * (s - sh), sh, Hx, inB: true };
+  }
+  function drawWellen(c, o) {
+    const mt = MEDIA.luft, mb = MEDIA[wv.bot];
+    fillMedium(c, [[0, YB], [W, YB], [W, H], [0, H]], wv.bot, { edge: false });
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = px(2); c.beginPath(); c.moveTo(0, YB); c.lineTo(W, YB); c.stroke();
+    textAt(c, 'Luft – Licht ist schnell', 16, 24, { align: 'left', size: 16, bold: true, color: '#cfe0f5' });
+    textAt(c, `${mb.name} – Licht ist langsamer`, 16, H - 22, { align: 'left', size: 16, bold: true, color: '#cfe0f5' });
+    const g = wvGeom();
+    const sMax = (WV.D0 + 900) / g.v2;
+    const j1 = Math.floor(wv.t / g.T), j0 = Math.ceil((wv.t - sMax) / g.T);
+    c.save(); c.beginPath(); c.rect(0, 0, W, hypoHidden() ? YB : H); c.clip();
+    if (wv.rays) {
+      for (const i of [0, (WV.K - 1) / 2, WV.K - 1]) {
+        const p0 = particle(g, i, 0); const ph = particle(g, i, p0.sh + 1e-6);
+        const end = { x: p0.Hx + g.d2.x * 700, y: YB + g.d2.y * 700 };
+        drawSegs(c, [{ x1: p0.x, y1: p0.y, x2: p0.Hx, y2: YB, I: i === (WV.K - 1) / 2 ? 0.8 : 0.35 }, { x1: p0.Hx, y1: YB, x2: end.x, y2: end.y, I: i === (WV.K - 1) / 2 ? 0.8 : 0.35 }]);
+      }
+    }
+    for (let j = j0; j <= j1; j++) {
+      const s = wv.t - j * g.T; if (s < 0) continue;
+      const P = []; for (let i = 0; i < WV.K; i++) P.push(particle(g, i, s));
+      const hl = wv.wavelets && ((j % 4) + 4) % 4 === 0;
+      // Wellenfront mit Knickpunkt auf der Grenzfläche
+      const line = [];
+      for (let i = 0; i < WV.K; i++) {
+        if (i > 0 && P[i].inB !== P[i - 1].inB) {
+          const a = P[i - 1], b = P[i];
+          const f = (s - a.sh) / (b.sh - a.sh);
+          line.push({ x: a.Hx + f * (b.Hx - a.Hx), y: YB });
+        }
+        line.push(P[i]);
+      }
+      c.save();
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      if (wv.mode === 'wellen') {
+        c.strokeStyle = hl ? 'rgba(255,220,120,1)' : 'rgba(124,196,255,.9)'; c.lineWidth = px(hl ? 4 : 3);
+      } else { c.strokeStyle = hl ? 'rgba(255,220,120,.95)' : 'rgba(255,255,255,.55)'; c.lineWidth = px(2); }
+      c.beginPath(); line.forEach((q, k) => k ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.stroke();
+      if (wv.mode === 'kette') {
+        for (const q of P) {
+          c.fillStyle = q.inB ? '#ff9f43' : '#ffe08a';
+          c.beginPath(); c.arc(q.x, q.y, 7.5, 0, 7); c.fill();
+          c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 1; c.stroke();
+        }
+      }
+      if (hl) {
+        c.strokeStyle = 'rgba(255,220,120,.55)'; c.lineWidth = px(1.4);
+        for (const q of P) {
+          if (s <= q.sh) continue;
+          const r = g.v2 * (s - q.sh); if (r > WV.lam * 2.2) continue;
+          c.beginPath(); c.arc(q.Hx, YB, r, 0, Math.PI); c.stroke();
+          c.fillStyle = 'rgba(255,220,120,.9)'; c.beginPath(); c.arc(q.Hx, YB, 3, 0, 7); c.fill();
+        }
+      }
+      c.restore();
+    }
+    c.restore();
+    dashedLine(c, W / 2, YB - 230, W / 2, YB + 230);
+    if (!o.lens && wv.mode === 'kette') textAt(c, 'Jeder Punkt ist ein Läufer. Die Läufer halten sich an den Händen.', W - 16, 24, { align: 'right', size: 14, bg: 'rgba(10,16,27,.8)', color: '#97a7bd' });
+  }
+  function wellenControls(b) {
+    b.append(sec('Läuferkette & Wellen',
+      uiRowChips('Darstellung', [['kette', 'Läuferkette'], ['wellen', 'Wellenfronten']], wv.mode, k => { wv.mode = k; renderPanel(); }),
+      uiRange('Winkel zum Lot', 0, 70, 1, wv.alpha, v => { wv.alpha = v; }, { show: v => v + '°', fine: true }),
+      uiSelect('Stoff unten', ['wasser', 'glas', 'diamant', 'luft'], wv.bot, v => { wv.bot = v; renderPanel(); }),
+      btnRow(h('button', { class: 'btn pri', onclick: () => { wv.run = !wv.run; renderPanel(); } }, wv.run ? '⏸ Pause' : '▶ Weiter')),
+      h('div', { class: 'btns' }, uiToggle('Zeitlupe', wv.slow, v => wv.slow = v), uiToggle('Strahlen', wv.rays, v => wv.rays = v), uiToggle('Kleine Wellen (Profis)', wv.wavelets, v => wv.wavelets = v))));
+    b.append(sec('Lichtgeschwindigkeit', uiSpeeds(['luft', wv.bot])));
+    b.append(info('Hinweise', 'Stell dir das Licht als <b>Reihe von Läufern</b> vor, die sich an den Händen halten. Im Wasser können sie nur langsamer laufen. Der <b>Lichtstrahl</b> zeigt die Laufrichtung – er steht immer <b>senkrecht</b> auf den Wellenfronten.' + (wv.wavelets ? '<br><br><b>Kleine Wellen:</b> Jeder Punkt der Grenzfläche, den die Welle erreicht, sendet eine kleine Kreiswelle ins Wasser. Sie wächst dort langsamer. Alle zusammen ergeben die neue, abgeknickte Wellenfront.' : '')));
+  }
+
+  /* ---------------- Rettungsschwimmer ---------------- */
+  const SH = 330; // Wasserlinie
+  const rs = { L: { x: 160, y: 110 }, Sw: { x: 830, y: 610 }, px: 500, vRun: 7, vSwim: 1.5, anim: null, showOpt: false, drag: null };
+  const M = 0.1; // Meter pro Welteinheit
+  function tOf(x) { return Math.hypot(x - rs.L.x, SH - rs.L.y) * M / rs.vRun + Math.hypot(rs.Sw.x - x, rs.Sw.y - SH) * M / rs.vSwim; }
+  function optX() { let a = Math.min(rs.L.x, rs.Sw.x), b = Math.max(rs.L.x, rs.Sw.x); for (let k = 0; k < 80; k++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (tOf(m1) < tOf(m2)) b = m2; else a = m1; } return (a + b) / 2; }
+  function drawPerson(c, x, y, col, swim) {
+    c.save(); c.translate(x, y);
+    c.fillStyle = col; c.beginPath(); c.arc(0, -16, 9, 0, 7); c.fill();
+    if (swim) { c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.arc(0, -8, 18, 0.2, Math.PI - 0.2); c.stroke(); }
+    else { c.fillRect(-6, -7, 12, 22); }
+    c.restore();
+  }
+  function drawRetter(c, o) {
+    c.fillStyle = groundPattern(c, 'sand'); c.fillRect(0, 0, W, SH);
+    c.fillStyle = '#1e5fbf'; c.fillRect(0, SH, W, H - SH);
+    c.fillStyle = 'rgba(255,255,255,.08)'; for (let y = SH + 20; y < H; y += 26) for (let x = (y % 52) / 2; x < W; x += 60) c.fillRect(x, y, 26, 2);
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = px(2); c.beginPath(); c.moveTo(0, SH); c.lineTo(W, SH); c.stroke();
+    textAt(c, `Strand: Laufen ${fmt(rs.vRun, 0)} m/s`, 16, 24, { align: 'left', size: 16, bold: true, bg: 'rgba(0,0,0,.45)' });
+    textAt(c, `Wasser: Schwimmen ${fmt(rs.vSwim, 1)} m/s`, 16, H - 22, { align: 'left', size: 16, bold: true, bg: 'rgba(0,0,0,.45)' });
+    // gerader Weg
+    dashedLine(c, rs.L.x, rs.L.y, rs.Sw.x, rs.Sw.y, 'rgba(255,255,255,.45)', 1.6, [5, 7]);
+    if (!o.lens) textAt(c, 'gerader Weg', rs.L.x + (rs.Sw.x - rs.L.x) * 0.72 - 20, rs.L.y + (rs.Sw.y - rs.L.y) * 0.72 + 22, { size: 13, align: 'right', color: 'rgba(255,255,255,.75)' });
+    // gewählter Weg
+    c.save(); c.strokeStyle = '#ffb547'; c.lineWidth = px(4); c.lineCap = 'round';
+    c.beginPath(); c.moveTo(rs.L.x, rs.L.y); c.lineTo(rs.px, SH); c.lineTo(rs.Sw.x, rs.Sw.y); c.stroke(); c.restore();
+    if (rs.showOpt && !hypoHidden()) {
+      const ox = optX();
+      c.save(); c.strokeStyle = '#4ade80'; c.lineWidth = px(3); c.setLineDash([px(10), px(6)]);
+      c.beginPath(); c.moveTo(rs.L.x, rs.L.y); c.lineTo(ox, SH); c.lineTo(rs.Sw.x, rs.Sw.y); c.stroke(); c.restore();
+      dashedLine(c, ox, SH - 160, ox, SH + 160);
+      textAt(c, 'schnellster Weg', ox + 12, SH - 140, { align: 'left', size: 14, color: '#4ade80', bg: 'rgba(10,16,27,.75)' });
+    }
+    // Einstiegspunkt
+    c.fillStyle = '#ffb547'; c.beginPath(); c.arc(rs.px, SH, 14, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = px(2); c.stroke();
+    if (!o.lens) textAt(c, '↔ ziehen', rs.px, SH - 30, { size: 13, color: '#ffb547', bg: 'rgba(10,16,27,.75)' });
+    drawPerson(c, rs.Sw.x, rs.Sw.y, '#f87171', true);
+    if (!o.lens) textAt(c, 'Hilfe!', rs.Sw.x + 30, rs.Sw.y - 30, { size: 15, bold: true, color: '#fff', bg: 'rgba(200,40,40,.8)' });
+    let pp = rs.L;
+    if (rs.anim) {
+      const a = rs.anim; const t1 = Math.hypot(a.px - rs.L.x, SH - rs.L.y) * M / rs.vRun, t2 = Math.hypot(rs.Sw.x - a.px, rs.Sw.y - SH) * M / rs.vSwim;
+      const tt = Math.min(a.t, t1 + t2);
+      if (tt < t1) { const f = tt / t1; pp = { x: rs.L.x + (a.px - rs.L.x) * f, y: rs.L.y + (SH - rs.L.y) * f }; }
+      else { const f = (tt - t1) / t2; pp = { x: a.px + (rs.Sw.x - a.px) * f, y: SH + (rs.Sw.y - SH) * f }; }
+      textAt(c, `⏱ ${fmt(tt, 1)} s`, pp.x, pp.y - 44, { size: 16, bold: true, bg: 'rgba(10,16,27,.85)', color: '#ffb547' });
+    }
+    drawPerson(c, pp.x, pp.y, '#ffd166', pp.y > SH + 2);
+    if (!rs.anim) textAt(c, 'Retter', rs.L.x, rs.L.y - 40, { size: 14, bold: true, bg: 'rgba(0,0,0,.45)' });
+    if (hypoHidden()) return;
+    // Diagramm Zeit über Einstiegspunkt
+    const gx = 560, gy = 18, gw = 420, gh = 200;
+    c.save(); c.fillStyle = 'rgba(10,16,27,.88)'; roundRect(c, gx, gy, gw, gh, 10); c.fill();
+    const xs = [], tmin = { t: Infinity }, tmax = { t: 0 };
+    for (let x = 0; x <= W; x += 10) { const t = tOf(x); xs.push([x, t]); tmax.t = Math.max(tmax.t, t); }
+    const t0 = Math.min(...xs.map(q => q[1]));
+    const X = x => gx + 34 + x / W * (gw - 50), Y = t => gy + gh - 28 - (t - 0) / (tmax.t * 1.05) * (gh - 50);
+    c.strokeStyle = '#7cc4ff'; c.lineWidth = px(2); c.beginPath(); xs.forEach((q, i) => i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1]))); c.stroke();
+    c.strokeStyle = '#97a7bd'; c.lineWidth = px(1); c.beginPath(); c.moveTo(X(0), gy + 16); c.lineTo(X(0), Y(0)); c.lineTo(X(W), Y(0)); c.stroke();
+    c.fillStyle = '#ffb547'; c.beginPath(); c.arc(X(rs.px), Y(tOf(rs.px)), 6, 0, 7); c.fill();
+    c.restore();
+    textAt(c, 'Zeit', gx + 10, gy + 14, { align: 'left', size: 12, color: '#97a7bd' });
+    textAt(c, 'Einstiegspunkt →', gx + gw - 10, gy + gh - 12, { align: 'right', size: 12, color: '#97a7bd' });
+    textAt(c, `Gesamtzeit: ${fmt(tOf(rs.px), 1)} s`, gx + gw - 12, gy + 16, { align: 'right', size: 15, bold: true, color: '#ffb547' });
+  }
+  function retterControls(b) {
+    b.append(sec('Rettungsschwimmer',
+      uiRange('Schwimmtempo', 0.8, 7, 0.1, rs.vSwim, v => { rs.vSwim = v; }, { show: v => fmt(v, 1) + ' m/s' }),
+      btnRow(h('button', { class: 'btn pri', onclick: () => { rs.anim = { t: 0, px: rs.px }; } }, '▶ Los laufen!')),
+      h('div', { class: 'btns' }, uiToggle('Schnellsten Weg zeigen', rs.showOpt, v => rs.showOpt = v))));
+    b.append(remind('<b>Erinnerung:</b> Auch Licht ist in optisch dichteren Stoffen langsamer – und nimmt wie der Retter den schnellsten Weg.'));
+    b.append(info('Hinweise', 'Ziehe den gelben Punkt an der Wasserlinie: Dort geht der Retter ins Wasser. Oben rechts siehst du die Gesamtzeit. <br><br><b>Vergleich mit Licht:</b> Auch Licht ist in Wasser oder Glas langsamer als in Luft. Es nimmt – wie der kluge Rettungsschwimmer – den <b>schnellsten</b> Weg. Darum hat der Weg einen Knick.'));
+  }
+
+  /* ---------------- gemeinsame Schnittstelle ---------------- */
+  st.init = () => radReset();
+  st.animating = () => (st.sub === 'rad' && rad.run) || (st.sub === 'wellen' && wv.run) || (st.sub === 'retter' && rs.anim && !rs.anim.end);
+  st.tick = dt => {
+    if (st.sub === 'rad' && rad.run) radStep(dt);
+    if (st.sub === 'wellen' && wv.run) wv.t += dt * (wv.slow ? 0.3 : 1);
+    if (st.sub === 'retter' && rs.anim) { rs.anim.t += dt * 4; const tt = tOf(rs.anim.px); if (rs.anim.t >= tt) { rs.anim.t = tt; rs.anim.end = true; need(); } }
+  };
+  st.draw = (c, o) => {
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    if (st.sub === 'rad') drawRad(c, o); else if (st.sub === 'wellen') drawWellen(c, o); else drawRetter(c, o);
+    c.restore();
+  };
+  st.buildControls = b => { if (st.sub === 'rad') radControls(b); else if (st.sub === 'wellen') wellenControls(b); else retterControls(b); };
+  st.hover = w => st.sub === 'retter' && Math.hypot(w.x - rs.px, w.y - SH) < 40;
+  st.pointerDown = w => {
+    if (st.sub !== 'retter') return false;
+    if (Math.abs(w.y - SH) < 60) { rs.drag = true; rs.anim = null; st.pointerMove(w); return true; }
+    return false;
+  };
+  st.pointerMove = w => { if (rs.drag) rs.px = clamp(Math.round(w.x / 10) * 10, 0, W); };
+  st.pointerUp = () => { rs.drag = false; };
+  st.tools = () => [];
+  st.tasksFor = sub => ({
+    rad: { intro: 'Beobachte die Räder genau – vor allem an der Grenze.', items: [
+      'Starte das Rad-Modell. Welches Rad wird <b>zuerst</b> langsamer?',
+      'In welche Richtung dreht sich die Achse dadurch: <b>zum Lot hin</b> oder <b>vom Lot weg</b>?',
+      'Lass die Achse <b>senkrecht</b> (0°) auf den Sand rollen. Was ist anders?',
+      'Vergleiche <b>Rasen</b> und <b>Sand</b>. Wo ist der Knick größer?',
+      'Kehre die Fahrtrichtung um (Sand → Asphalt). Was passiert jetzt? Probiere auch einen <b>großen Winkel</b> (über 30°) – erinnert dich das an Station 2?',
+    ] },
+    wellen: { intro: 'Licht als Läuferkette oder als Wellenfronten.', items: [
+      'Beobachte die Läuferkette an der Grenzfläche. Warum <b>knickt</b> die Reihe ab?',
+      'Schalte auf <b>Wellenfronten</b> um. Wo liegen die Fronten enger beieinander? Warum?',
+      'Wähle <b>Diamant</b> statt Wasser. Was ändert sich?',
+      'Wie steht der Lichtstrahl zu den Wellenfronten?',
+      'Für Profis: Schalte die <b>kleinen Wellen</b> ein und beschreibe, was du siehst.',
+    ] },
+    retter: { intro: 'Der schnellste Weg ist nicht immer der kürzeste.', items: [
+      'Ziehe den Einstiegspunkt. Finde den Punkt mit der <b>kürzesten Zeit</b>.',
+      'Vergleiche mit dem <b>geraden Weg</b>. Wie viele Sekunden sparst du?',
+      'Notiere für 5 verschiedene Einstiegspunkte die Gesamtzeit.',
+      'Stelle ein <b>langsameres</b> Schwimmtempo ein. Wie ändert sich der schnellste Weg?',
+      'Was haben der Retter und das Licht gemeinsam?',
+    ] },
+  })[sub];
+  st.hypoFor = sub => ({
+    rad: {
+      setup: () => rad.reverse ? `Eine <b>Achse mit zwei Rädern</b> rollt schräg vom <b>${GROUND[rad.bot].name}</b> (langsam) auf glatten <b>Asphalt</b> (schnell).` : `Eine <b>Achse mit zwei Rädern</b> rollt schräg vom glatten <b>Asphalt</b> (schnell) auf <b>${GROUND[rad.bot].name}</b>${rad.bot === 'asphalt' ? ' (gleich schnell)' : ' (dort rollen die Räder langsamer)'}.`,
+      q: 'Was passiert mit der Fahrtrichtung, wenn die Räder die Grenze erreichen?',
+      opts: ['Die Achse fährt geradeaus weiter.', 'Die Achse dreht sich zum Lot hin – sie fährt danach steiler.', 'Die Achse dreht sich vom Lot weg – sie fährt danach flacher.'],
+      get correct() { return rad.bot === 'asphalt' ? 0 : rad.reverse ? 2 : 1; },
+      get why() { return rad.bot === 'asphalt' ? 'Beide Untergründe sind gleich schnell – es gibt keinen Grund für eine Drehung.' : rad.reverse ? 'Das Rad, das zuerst auf den Asphalt kommt, wird <b>schneller</b> und zieht vor. Die Achse dreht sich vom Lot weg.' : 'Das Rad, das zuerst auf den weichen Untergrund kommt, wird <b>langsamer</b>. Das andere Rad rollt noch schnell weiter – die Achse dreht sich zum Lot hin.'; },
+    },
+    wellen: {
+      setup: () => `Eine <b>Reihe von Läufern</b> (Hand in Hand) läuft schräg auf ${wv.bot === 'luft' ? 'weitere Luft' : MEDIA[wv.bot].name} zu. ${wv.bot === 'luft' ? '' : IN[wv.bot].replace(/^i/, 'I') + ' können sie nur langsamer laufen.'}`,
+      q: 'Was passiert mit der Läuferreihe an der Grenze?',
+      opts: ['Sie läuft in derselben Richtung weiter.', 'Sie knickt ab und läuft steiler (zum Lot hin) weiter.', 'Sie knickt ab und läuft flacher (vom Lot weg) weiter.', 'Sie reißt auseinander.'],
+      get correct() { return wv.bot === 'luft' ? 0 : 1; },
+      why: 'Die Läufer, die zuerst ankommen, werden zuerst langsamer. Die anderen laufen noch schnell weiter – die Reihe knickt ab und läuft steiler (zum Lot hin) weiter.',
+    },
+    retter: {
+      setup: () => `Ein <b>Rettungsschwimmer</b> steht am Strand. Er läuft schnell (7 m/s), schwimmt aber langsam (${fmt(rs.vSwim, 1)} m/s). Im Wasser ruft jemand um Hilfe.`,
+      q: 'Welcher Weg bringt ihn am <b>schnellsten</b> zum Schwimmer?',
+      opts: ['Der gerade Weg – er ist am kürzesten.', 'Erst ein längeres Stück am Strand laufen, dann ein kürzeres Stück schwimmen.', 'Sofort ins Wasser und eine lange Strecke schwimmen.'],
+      correct: 1,
+      why: 'An Land ist er schneller. Darum lohnt sich ein etwas längerer Laufweg, wenn dafür der langsame Schwimmweg kürzer wird. Der schnellste Weg hat an der Wasserlinie einen Knick – wie ein Lichtstrahl.',
+    },
+  })[sub];
+  st.quiz = [
+    { q: 'Im Rad-Modell rollt eine Achse <b>schräg</b> von Asphalt auf Sand. Was passiert?', opts: ['Beide Räder werden gleichzeitig langsamer, die Richtung bleibt gleich.', 'Das Rad, das zuerst auf den Sand kommt, wird langsamer. Die Achse dreht sich zum Lot hin.', 'Das Rad, das zuerst auf den Sand kommt, wird schneller. Die Achse dreht sich vom Lot weg.', 'Die Achse prallt am Sand ab.'], a: 1, why: 'Das zuerst gebremste Rad „hängt“ zurück, das andere rollt noch schnell weiter. So dreht sich die Achse zum Lot hin – genau wie das Licht beim Übergang in einen optisch dichteren Stoff.' },
+    { q: 'Wofür steht im Rad-Modell der <b>Sand</b>?', opts: ['Für die Luft', 'Für einen optisch dichteren Stoff, in dem Licht langsamer ist', 'Für das Lot', 'Für einen Spiegel'], a: 1, why: 'Auf Sand rollen die Räder langsamer – so wie Licht in Wasser oder Glas langsamer ist als in Luft.' },
+    { q: 'Warum wird Licht bei <b>senkrechtem</b> Einfall nicht abgeknickt?', opts: ['Weil es dann gar nicht in den Stoff eindringt.', 'Weil alle Teile der Front (beide Räder, alle Läufer) gleichzeitig langsamer werden.', 'Weil das Licht dann schneller wird.', 'Weil es dann vollständig reflektiert wird.'], a: 1, why: 'Kommt die ganze Front gleichzeitig an, wird sie überall gleichzeitig gebremst. Dann gibt es keinen Grund für eine Drehung.' },
+    { q: 'Wie stehen <b>Lichtstrahl</b> und <b>Wellenfront</b> zueinander?', opts: ['Parallel', 'Senkrecht', 'Im Winkel von 45°', 'Das ist ganz unterschiedlich'], a: 1, why: 'Der Strahl zeigt die Laufrichtung der Welle. Er steht immer senkrecht auf den Wellenfronten.' },
+    { q: 'Der Rettungsschwimmer läuft am Strand schneller, als er schwimmt. Welcher Weg ist am <b>schnellsten</b>?', opts: ['Der gerade Weg – er ist am kürzesten.', 'Erst ein längeres Stück am Strand laufen, dann ein kürzeres Stück schwimmen.', 'Sofort ins Wasser und die ganze Strecke schwimmen.', 'Alle Wege dauern gleich lang.'], a: 1, why: 'Weil er an Land schneller ist, lohnt sich ein etwas längerer Laufweg, wenn dafür der Schwimmweg kürzer wird. Der Weg knickt an der Wasserlinie – wie ein Lichtstrahl.' },
+    { q: 'Was kann das Rad-Modell <b>nicht</b> erklären?', opts: ['Warum der Strahl an der Grenzfläche abknickt', 'Warum es bei senkrechtem Einfall keinen Knick gibt', 'Warum ein Teil des Lichts an der Grenzfläche reflektiert wird', 'Warum der Knick in Sand größer ist als in Rasen'], a: 2, why: 'Ein Modell zeigt immer nur einen Teil der Wirklichkeit. Die Reflexion an der Grenzfläche kommt im Rad-Modell nicht vor.' },
+    { q: 'Licht ist in Glas <b>langsamer</b> als in Wasser. Was folgt daraus?', opts: ['Aus Luft kommend wird Licht in Glas stärker gebrochen als in Wasser.', 'Aus Luft kommend wird Licht in Wasser stärker gebrochen als in Glas.', 'In beiden Stoffen wird es gleich stark gebrochen.', 'In Glas wird das Licht vom Lot weg gebrochen.'], a: 0, why: 'Je größer der Geschwindigkeitsunterschied, desto stärker der Knick. Glas ist optisch dichter als Wasser.' },
+  ];
+  st.tipsFor = sub => ({
+    rad: ['Nutze die <b>Zeitlupe</b> oder <b>„Schritt“</b>, um den Moment an der Grenze genau zu sehen.', 'Achte darauf, welches Rad zuerst langsamer wird.', 'Vergleiche Rasen und Sand – lass dabei den Winkel gleich.', 'Probiere auch die umgekehrte Richtung aus.'],
+    wellen: ['Halte die Animation an, um die Wellenfronten genau anzusehen.', 'Vergleiche den Abstand der Wellenfronten in der Luft und im Wasser.', 'Wähle unten verschiedene Stoffe und beobachte den Knick.', '<b>„Kleine Wellen“</b> zeigt, wie die neue Wellenfront entsteht.'],
+    retter: ['Ziehe den gelben Punkt in kleinen Schritten und beobachte die Gesamtzeit.', 'Das Diagramm oben rechts zeigt die Zeit für jeden Einstiegspunkt.', 'Verändere das Schwimmtempo und vergleiche den schnellsten Weg.'],
+  })[sub];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 4 – Planparallele Platte & Schichten
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 740, K = 25, RLz = 215;
+  const st = {
+    id: 's4', num: 4, short: 'Platten & Schichten', title: 'Glasplatte und Schichten',
+    subtabs: [{ id: 'platte', label: 'Glasplatte' }, { id: 'schichten', label: 'Schichten-Stapel' }],
+    sub: 'platte', dragging: false,
+    pl: { mat: 'glas', k: 6, theta: -45, prot: null, grid: true, ext: false, ruler: false },
+    sc: { layers: ['wasser', 'glas', 'diamant', null], under: 'luft', theta: -50, prot: null, grid: false },
+    world: () => ({ w: W, h: H }),
+  };
+  const P = () => st.sub === 'platte' ? st.pl : st.sc;
+  const Y0 = () => st.sub === 'platte' ? 280 : 210;
+  const E = () => ({ x: st.sub === 'platte' ? 420 : 360, y: Y0() });
+  st.lensHome = () => { const p = P().prot || E(); return { x: p.x + 60, y: p.y - 60 }; };
+  const alphaOf = () => Math.abs(P().theta);
+  const LH = 90;
+  function layerList() { return st.sc.layers.map((m, i) => ({ m, i })).filter(q => q.m); }
+  function scene() {
+    const sc = { shapes: [], n0: 1 };
+    const y0 = Y0();
+    if (st.sub === 'platte') {
+      sc.shapes.push(shapeFrom([[-10, y0], [W + 10, y0], [W + 10, y0 + st.pl.k * K], [-10, y0 + st.pl.k * K]], MEDIA[st.pl.mat].n));
+    } else {
+      let y = y0;
+      for (const q of layerList()) { sc.shapes.push(shapeFrom([[-10, y], [W + 10, y], [W + 10, y + LH], [-10, y + LH]], MEDIA[q.m].n)); y += LH; }
+      sc.shapes.push(shapeFrom([[-10, y], [W + 10, y], [W + 10, H + 10], [-10, H + 10]], MEDIA[st.sc.under].n));
+    }
+    return sc;
+  }
+  function laserPos() { const t = P().theta * DEG, e = E(); return { x: e.x + Math.sin(t) * RLz, y: e.y - Math.cos(t) * RLz }; }
+  function doTrace() {
+    const lp = laserPos(), e = E();
+    return trace(scene(), lp.x, lp.y, e.x - lp.x, e.y - lp.y, { thr: 0.03, maxDepth: 12, bounds: [0, 0, W, H] });
+  }
+  function versatz() { const a = alphaOf() * DEG, b = Math.asin(Math.sin(a) / MEDIA[st.pl.mat].n); return st.pl.k * K * Math.sin(a - b) / Math.cos(b); }
+  function drawGrid(c) {
+    c.save(); c.strokeStyle = 'rgba(124,196,255,.13)'; c.lineWidth = px(1);
+    c.beginPath(); for (let x = 20; x <= W; x += K) { c.moveTo(x, 0); c.lineTo(x, H); } for (let y = Y0() % K; y <= H; y += K) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke(); c.restore();
+  }
+  st.draw = function (c, o) {
+    const y0 = Y0();
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    if (st.sub === 'platte') {
+      fillMedium(c, [[0, y0], [W, y0], [W, y0 + st.pl.k * K], [0, y0 + st.pl.k * K]], st.pl.mat);
+      textAt(c, `Platte aus ${MEDIA[st.pl.mat].name} (${st.pl.k} Kästchen dick)`, W - 16, y0 + st.pl.k * K / 2, { align: 'right', size: 15, bold: true, color: '#cfe0f5' });
+      textAt(c, 'Luft', 18, 26, { align: 'left', size: 16, bold: true, color: '#cfe0f5' });
+      textAt(c, 'Luft', 18, H - 24, { align: 'left', size: 16, bold: true, color: '#cfe0f5' });
+    } else {
+      let y = y0;
+      textAt(c, 'Luft', 18, 26, { align: 'left', size: 16, bold: true, color: '#cfe0f5' });
+      for (const q of layerList()) { fillMedium(c, [[0, y], [W, y], [W, y + LH], [0, y + LH]], q.m); textAt(c, MEDIA[q.m].name, W - 16, y + LH / 2, { align: 'right', size: 15, bold: true, color: '#cfe0f5' }); y += LH; }
+      fillMedium(c, [[0, y], [W, y], [W, H], [0, H]], st.sc.under);
+      textAt(c, MEDIA[st.sc.under].name, W - 16, Math.min(H - 24, y + 40), { align: 'right', size: 15, bold: true, color: '#cfe0f5' });
+    }
+    if (P().grid) drawGrid(c);
+    const tr = doTrace();
+    const e = E(), lp = laserPos();
+    if (st.sub === 'platte' && st.pl.ext) dashedLine(c, e.x, e.y, e.x + (e.x - lp.x) / RLz * 700, e.y + (e.y - lp.y) / RLz * 700, 'rgba(255,120,120,.75)', 1.6, [6, 6]);
+    drawSegs(c, hypoHidden() ? tr.segs.filter(q => q.y1 < y0 - 0.5) : tr.segs, null);
+    // Winkelmesser
+    const pr = P().prot || e;
+    dashedLine(c, pr.x, pr.y - 140, pr.x, pr.y + 140);
+    drawScale(c, pr.x, pr.y, 112, { font: 10, labelOff: 23 });
+    if (st.sub === 'platte' && st.pl.ruler && alphaOf() > 0.5) drawRuler(c, tr);
+    drawLaser(c, lp.x, lp.y, Math.atan2(e.y - lp.y, e.x - lp.x), { active: st.dragging });
+    c.restore();
+    if (!o.lens && !hypoHidden()) {
+      for (const ev of tr.events) if (ev.main && ev.I > 0.3 && Math.hypot(ev.x - pr.x, ev.y - pr.y) > 5) { c.save(); c.strokeStyle = 'rgba(255,181,71,.8)'; c.lineWidth = px(2); c.beginPath(); c.arc(ev.x, ev.y, 10, 0, 7); c.stroke(); c.restore(); }
+      textAt(c, 'Tippe auf einen ○ Punkt, um den Winkelmesser dort anzulegen', W / 2, H - 16, { size: 13, color: '#97a7bd', bg: 'rgba(10,16,27,.75)' });
+      if (S.teacher.exact) {
+        const evs = tr.events.filter(q => q.main && q.I > 0.3);
+        const txt = evs.map(q => `${fmt(q.inc / DEG, 1)}°→${q.tir ? 'TR' : fmt(q.out / DEG, 1) + '°'}`).join('  ');
+        textAt(c, txt + (st.sub === 'platte' ? `   Versatz ${fmt(versatz() / K, 2)} K.` : ''), 16, 50, { align: 'left', size: 13, bg: 'rgba(10,16,27,.8)', color: '#ffb547' });
+      }
+    }
+  };
+  function drawRuler(c, tr) {
+    const e = E(), lp = laserPos();
+    const d = { x: (e.x - lp.x) / RLz, y: (e.y - lp.y) / RLz };
+    const ex = tr.events.find(q => q.main && Math.abs(q.y - (Y0() + st.pl.k * K)) < 1);
+    if (!ex) return;
+    const t = (ex.x - e.x) * d.x + (ex.y - e.y) * d.y; const F = { x: e.x + d.x * t, y: e.y + d.y * t };
+    const L = Math.hypot(ex.x - F.x, ex.y - F.y); if (L < 2) return;
+    const u = { x: (F.x - ex.x) / L, y: (F.y - ex.y) / L }, nn = { x: -u.y, y: u.x };
+    c.save();
+    const len = Math.max(L + 30, 4 * K);
+    c.translate(ex.x, ex.y); c.rotate(Math.atan2(u.y, u.x));
+    c.fillStyle = 'rgba(255,240,200,.18)'; c.fillRect(-8, -14, len + 16, 28);
+    c.strokeStyle = 'rgba(255,240,200,.85)'; c.lineWidth = px(1); c.strokeRect(-8, -14, len + 16, 28);
+    for (let s = 0, i = 0; s <= len; s += K / 2, i++) {
+      c.beginPath(); c.moveTo(s, -14); c.lineTo(s, i % 2 ? -6 : 0); c.stroke();
+      if (i % 2 === 0) { c.fillStyle = '#fff3d6'; c.font = `${px(10)}px system-ui`; c.textAlign = 'center'; c.fillText(String(i / 2), s, 10); }
+    }
+    c.restore();
+    textAt(c, 'Versatz-Lineal (in Kästchen)', ex.x + nn.x * 40, ex.y + nn.y * 40 + 18, { size: 12, color: '#fff3d6', bg: 'rgba(10,16,27,.75)' });
+  }
+  st.hover = w => { const e = E(); const d = Math.hypot(w.x - e.x, w.y - e.y); return (d > 110 && d < RLz + 70 && w.y < e.y) || false; };
+  st.pointerDown = function (w) {
+    const e = E(); const d = Math.hypot(w.x - e.x, w.y - e.y);
+    const tr = doTrace();
+    let best = null, bd = 34;
+    for (const ev of tr.events) if (ev.main && ev.I > 0.3) { const q = Math.hypot(ev.x - w.x, ev.y - w.y); if (q < bd) { bd = q; best = ev; } }
+    if (best) { P().prot = { x: best.x, y: best.y }; need(); return false; }
+    if (d > 110 && d < RLz + 70 && w.y < e.y) {
+      st.dragging = true; st.pointerMove(w); return true;
+    }
+    return false;
+  };
+  st.pointerMove = w => {
+    const e = E(); let t = Math.round(Math.atan2(w.x - e.x, -(w.y - e.y)) / DEG);
+    t = clamp(t, -80, 80); P().theta = t; P().prot = null; if (slider) slider._inp.value = Math.abs(t);
+  };
+  st.pointerUp = () => { st.dragging = false; };
+  let slider = null;
+  st.buildControls = function (b) {
+    if (st.sub === 'platte') {
+      b.append(sec('Glasplatte',
+        uiSelect('Stoff', ['wasser', 'plexi', 'glas', 'diamant'], st.pl.mat, v => { st.pl.mat = v; st.pl.prot = null; }),
+        uiRange('Dicke', 2, 10, 1, st.pl.k, v => { st.pl.k = v; st.pl.prot = null; }, { show: v => v + ' Kästchen', fine: true }),
+        slider = uiRange('Laser drehen', 0, 80, 1, alphaOf(), v => { st.pl.theta = -v; st.pl.prot = null; }, { fine: true })));
+      b.append(sec('Anzeigen', h('div', { class: 'btns' },
+        uiToggle('Kästchen', st.pl.grid, v => st.pl.grid = v),
+        uiToggle('Verlängerung', st.pl.ext, v => st.pl.ext = v),
+        uiToggle('Versatz-Lineal', st.pl.ruler, v => st.pl.ruler = v))));
+      b.append(remind('<b>Erinnerung:</b> In einen optisch dichteren Stoff hinein wird das Licht <b>zum Lot hin</b> gebrochen, aus ihm heraus <b>vom Lot weg</b>.'));
+      b.append(info('Hinweise', 'Tippe auf einen ○ Punkt im Bild, um den <b>Winkelmesser</b> dort anzulegen. Die <b>Verlängerung</b> zeigt, wohin das Licht ohne Platte gelaufen wäre. Der Abstand zwischen ihr und dem austretenden Strahl heißt <b>Versatz</b> – du misst ihn mit dem Versatz-Lineal in Kästchen.'));
+    } else {
+      const g = h('div', { class: 'layergrid' });
+      st.sc.layers.forEach((m, i) => g.append(h('span', { class: 'kbd' }, `${i + 1}.`), uiSelect(null, ['', 'luft', 'wasser', 'plexi', 'glas', 'diamant'], m || '', v => { st.sc.layers[i] = v || null; st.sc.prot = null; renderPanel(); }, { labels: { '': '– keine –', luft: mLabel('luft'), wasser: mLabel('wasser'), plexi: mLabel('plexi'), glas: mLabel('glas'), diamant: mLabel('diamant') } })));
+      b.append(sec('Schichten (oben ist Luft)', g,
+        uiSelect('ganz unten', ['luft', 'wasser', 'glas'], st.sc.under, v => { st.sc.under = v; st.sc.prot = null; }),
+        btnRow(h('button', { class: 'btn sm', onclick: () => { const L = st.sc.layers.filter(Boolean).reverse(); st.sc.layers = [...L, ...Array(4 - L.length).fill(null)]; st.sc.prot = null; renderPanel(); need(); } }, '⇅ Reihenfolge umdrehen'))));
+      b.append(sec('Laser', slider = uiRange('Laser drehen', 0, 80, 1, alphaOf(), v => { st.sc.theta = -v; st.sc.prot = null; }, { fine: true }),
+        h('div', { class: 'btns' }, uiToggle('Kästchen', st.sc.grid, v => st.sc.grid = v))));
+      b.append(remind('<b>Erinnerung:</b> In einen optisch dichteren Stoff hinein wird das Licht <b>zum Lot hin</b> gebrochen, aus ihm heraus <b>vom Lot weg</b>.'));
+      b.append(info('Hinweise', 'Tippe auf einen ○ Punkt im Bild, um den <b>Winkelmesser</b> dort anzulegen. Miss den Winkel ganz oben und ganz unten.'));
+    }
+  };
+  st.tools = () => [lensTool()];
+  st.hypoFor = sub => sub === 'platte' ? {
+    setup: () => `Licht fällt schräg von oben auf eine <b>Platte aus ${MEDIA[st.pl.mat].name}</b>. Über und unter der Platte ist <b>Luft</b>.`,
+    q: 'Wie läuft das Licht <b>nach</b> der Platte (unten in der Luft) weiter?',
+    opts: ['Genau in der Verlängerung des einfallenden Strahls', 'Parallel zum einfallenden Strahl, aber seitlich verschoben', 'In derselben Richtung wie in der Platte', 'Steiler als vor der Platte'],
+    correct: 1,
+    why: 'Beim Eintritt wird das Licht zum Lot hin, beim Austritt genauso stark vom Lot weg gebrochen. Darum läuft es parallel zum einfallenden Licht weiter – nur seitlich verschoben (Versatz).',
+  } : {
+    setup: () => `Licht fällt schräg von oben aus <b>Luft</b> auf einen Stapel: ${layerList().map(q => '<b>' + MEDIA[q.m].name + '</b>').join(', ')}. Ganz unten ist <b>${MEDIA[st.sc.under].name}</b>.`,
+    q: 'Vergleiche den Winkel ganz unten mit dem Einfallswinkel oben. Was vermutest du?',
+    opts: ['Unten ist der Winkel genauso groß wie oben.', 'Unten ist der Winkel kleiner als oben.', 'Unten ist der Winkel größer als oben.', 'Das hängt von der Reihenfolge der Schichten ab.'],
+    get correct() { return st.sc.under === 'luft' ? 0 : 1; },
+    get why() { return st.sc.under === 'luft' ? 'Die Schichten in der Mitte heben sich gegenseitig auf: Sind oben und unten gleiche Stoffe (Luft), ist der Winkel unten genauso groß wie oben.' : `Der Winkel ganz unten hängt nur von den Stoffen ganz oben (Luft) und ganz unten (${MEDIA[st.sc.under].name}) ab. ${MEDIA[st.sc.under].name} ist optisch dichter als Luft – also ist der Winkel kleiner.`; },
+  };
+  st.tasksFor = sub => sub === 'platte' ? {
+    intro: 'Licht geht durch eine Platte: Luft → Glas → Luft.',
+    items: [
+      'Lass das Licht schräg auf die Platte fallen. Vergleiche die Richtung <b>vor</b> und <b>nach</b> der Platte.',
+      'Tippe auf die Punkte, um den <b>Winkelmesser</b> anzulegen. Miss α (Eintritt) und γ (Austritt).',
+      'Schalte die <b>Verlängerung</b> ein. Was bedeutet der <b>Versatz</b>? Miss ihn mit dem Lineal.',
+      'Wovon hängt der Versatz ab? Verändere <b>immer nur eine Größe</b> (Dicke, Winkel oder Stoff) und lass die anderen gleich.',
+      'Bei welchem Einfallswinkel gibt es <b>keinen</b> Versatz?',
+    ],
+  } : {
+    intro: 'Mehrere Schichten übereinander – wie verläuft das Licht?',
+    items: [
+      'Verfolge den Strahl durch alle Schichten. Wo wird er <b>zum Lot hin</b>, wo <b>vom Lot weg</b> gebrochen?',
+      'Miss den Winkel ganz oben und ganz unten (beides Luft). Was fällt dir auf?',
+      'Ändere die <b>Reihenfolge</b> oder die Stoffe der Schichten. Ändert sich der Winkel ganz unten?',
+      'Wähle ganz unten <b>Wasser</b>. Wovon hängt der Winkel unten jetzt ab?',
+    ],
+  };
+  st.quiz = [
+    { q: 'Licht fällt schräg durch eine Glasplatte (Luft → Glas → Luft). Wie verläuft es <b>nach</b> der Platte?', opts: ['Parallel zum einfallenden Licht, aber seitlich versetzt', 'In derselben Richtung wie im Glas', 'Senkrecht nach unten', 'Es wird total reflektiert.'], a: 0, why: 'Beim Eintritt wird das Licht zum Lot hin, beim Austritt genauso stark vom Lot weg gebrochen. Darum läuft es parallel weiter – nur verschoben.' },
+    { q: 'Wovon hängt der Versatz <b>nicht</b> ab?', opts: ['Von der Dicke der Platte', 'Vom Einfallswinkel', 'Vom Stoff der Platte', 'Davon, wie breit (lang) die Platte ist'], a: 3, why: 'Dicke, Einfallswinkel und Stoff bestimmen den Versatz. Die Breite der Platte spielt keine Rolle.' },
+    { q: 'Bei welchem Einfallswinkel gibt es <b>keinen</b> Versatz?', opts: ['Bei 0° (senkrechter Einfall)', 'Bei 45°', 'Beim Grenzwinkel', 'Bei 90°'], a: 0, why: 'Bei senkrechtem Einfall wird das Licht nicht gebrochen – es geht gerade hindurch.' },
+    { q: 'Licht geht von Luft durch Wasser und Glas und dann wieder in Luft. Wie groß ist der Winkel ganz unten?', opts: ['Genauso groß wie der Einfallswinkel oben', 'Kleiner als der Einfallswinkel oben', 'Größer als der Einfallswinkel oben', 'Das hängt von der Reihenfolge der Schichten ab.'], a: 0, why: 'Die Schichten in der Mitte heben sich gegenseitig auf. Sind oben und unten gleiche Stoffe, ist der Winkel gleich.' },
+    { q: 'Du schaust schräg durch eine dicke Glasscheibe auf einen Stift. Warum erscheint er etwas verschoben?', opts: ['Wegen des Parallelversatzes durch die Glasscheibe', 'Weil Glas das Licht verschluckt', 'Wegen Totalreflexion', 'Weil das Glas ein Spiegel ist'], a: 0, why: 'Das Licht vom Stift wird beim Durchgang durch die Scheibe seitlich versetzt. Unser Auge verlängert die Strahlen geradlinig nach hinten.' },
+  ];
+  st.tipsFor = sub => sub === 'platte' ? [
+    'Tippe auf einen ○ Punkt, um dort den <b>Winkelmesser</b> anzulegen.',
+    'Die <b>Verlängerung</b> zeigt, wohin das Licht ohne Platte gelaufen wäre.',
+    'Verändere immer nur <b>eine</b> Größe: Dicke, Winkel oder Stoff.',
+    'Den Versatz misst du mit dem <b>Versatz-Lineal</b> in Kästchen.',
+  ] : [
+    'Lege den Winkelmesser an den ersten und an den letzten ○ Punkt.',
+    'Drehe die Reihenfolge der Schichten um und vergleiche.',
+    'Ändere auch den Stoff ganz unten.',
+  ];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 5 – Totalreflexion im Alltag: Lichtleiter, Umlenkprisma, Diamant
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 700;
+  const st = {
+    id: 's5', num: 5, short: 'Alltag', title: 'Totalreflexion im Alltag',
+    subtabs: [{ id: 'faser', label: 'Lichtleiter' }, { id: 'prisma', label: 'Umlenkprisma' }, { id: 'diamant', label: 'Diamant' }],
+    sub: 'faser', research: null,
+    world: () => ({ w: W, h: H }),
+  };
+  const lightBox = (c, x, y, w, rows) => {
+    c.save(); c.fillStyle = 'rgba(10,16,27,.86)'; roundRect(c, x - 10, y - 22, w + 20, 26 * rows.length + 30, 10); c.fill(); c.restore();
+    rows.forEach((r, i) => {
+      const yy = y + 4 + i * 26;
+      textAt(c, r[0], x, yy, { align: 'left', size: 13 });
+      c.fillStyle = '#2a3b52'; c.fillRect(x + w - 120, yy - 7, 120, 14);
+      c.fillStyle = r[2] || '#ff6a6a'; c.fillRect(x + w - 120, yy - 7, 120 * clamp(r[1], 0, 1), 14);
+    });
+  };
+
+  /* ---------- Lichtleiter ---------- */
+  const fb = { core: 'glas', out: 'luft', bend: 260, ang: 12, off: 0 };
+  const FW = 60, FY = 200, FX0 = 130, FX1 = 400, YEND = 680;
+  function fiberShape() {
+    const Rb = fb.bend, cx = FX1, cy = FY + Rb, ro = Rb + FW / 2, ri = Rb - FW / 2;
+    const pts = [], arcs = [];
+    const push = (p, a) => { pts.push(p); arcs.push(a); };
+    push([FX0, FY - FW / 2], null);
+    const N = 90;
+    for (let i = 0; i <= N; i++) { const t = -Math.PI / 2 + i / N * Math.PI / 2; push([cx + Math.cos(t) * ro, cy + Math.sin(t) * ro], i < N ? [cx, cy] : null); }
+    push([cx + ro, YEND], null); // Endfläche (nächste Kante)
+    push([cx + ri, YEND], null);
+    for (let i = 0; i <= N; i++) { const t = -i / N * Math.PI / 2; push([cx + Math.cos(t) * ri, cy + Math.sin(t) * ri], i < N ? [cx, cy] : null); }
+    push([FX0, FY + FW / 2], null);
+    // arcs[i] gehört zur Kante von pts[i] nach pts[i+1]; erste Kante (oben gerade) ist pts[0]->pts[1]
+    const sh = shapeFrom(pts, MEDIA[fb.core].n, { arcs });
+    sh.endEdge = sh.edges[N + 2];
+    return sh;
+  }
+  function drawFaser(c, o) {
+    if (fb.out !== 'luft') fillMedium(c, [[0, 0], [W, 0], [W, H], [0, H]], fb.out, { edge: false });
+    const sh = fiberShape();
+    fillMedium(c, sh.pts, fb.core);
+    const sc = { shapes: [sh], n0: MEDIA[fb.out].n };
+    const a = fb.ang * DEG, oy = FY + fb.off;
+    const lx = FX0 - 70, ly = oy - Math.tan(a) * 70;
+    const tr = trace(sc, lx, ly, Math.cos(a), Math.sin(a), { thr: 0.02, maxDepth: 400, bounds: [0, 0, W, H] });
+    const hid = hypoHidden();
+    drawSegs(c, hid ? tr.segs.filter(q => q.x1 < FX0 - 0.5) : tr.segs, null);
+    drawLaser(c, lx, ly, a);
+    let arrive = 0, lost = 0;
+    for (const ev of tr.events) {
+      if (ev.n1 <= ev.n2 || ev.tir) continue;
+      const tI = ev.I * (1 - ev.R);
+      if (ev.edge === sh.endEdge) arrive += tI; else if (ev.x > FX0 + 2) lost += tI;
+    }
+    if (hid) arrive = 0;
+    const ex = FX1 + fb.bend, g = c.createRadialGradient(ex, YEND, 2, ex, YEND, 70);
+    g.addColorStop(0, `rgba(255,90,90,${0.8 * Math.sqrt(arrive)})`); g.addColorStop(1, 'rgba(255,90,90,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(ex, YEND, 70, 0, 7); c.fill();
+    if (!o.lens) {
+      textAt(c, `Lichtleiter aus ${MEDIA[fb.core].name}`, FX0 + 10, FY - FW / 2 - 18, { align: 'left', size: 15, bold: true, color: '#cfe0f5' });
+      textAt(c, `außen: ${MEDIA[fb.out].name}`, W - 16, 24, { align: 'right', size: 15, bold: true, color: '#cfe0f5' });
+      if (!hid) lightBox(c, 40, H - 90, 350, [['kommt am Ende an', arrive, '#4ade80'], ['geht seitlich verloren', lost, '#ff6a6a']]);
+    }
+  }
+  function faserControls(b) {
+    b.append(sec('Lichtleiter',
+      uiRange('Biegung', 40, 380, 5, 420 - fb.bend, v => { fb.bend = 420 - v; }, { show: v => v < 150 ? 'sanft' : v < 290 ? 'mittel' : 'stark' }),
+      uiRange('Einstrahlwinkel', -30, 30, 1, fb.ang, v => { fb.ang = v; }, { show: v => v + '°' }),
+      uiRange('Laserhöhe', -24, 24, 1, fb.off, v => { fb.off = v; }),
+      uiSelect('Stab aus', ['wasser', 'plexi', 'glas', 'diamant'], fb.core, v => { fb.core = v; }),
+      uiSelect('außen herum', ['luft', 'wasser'], fb.out, v => { fb.out = v; })));
+    b.append(remind('<b>Erinnerung:</b> Totalreflexion gibt es nur, wenn Licht in einen optisch <b>dünneren</b> Stoff übergeht und der Einfallswinkel <b>größer als der Grenzwinkel</b> ist.'));
+    b.append(info('Im Alltag', 'Glasfaserkabel leiten Licht – und damit Internetdaten – über tausende Kilometer. Ärzte schauen mit einem Endoskop in den Körper.'));
+  }
+
+  /* ---------- Umlenkprisma ---------- */
+  const pr = { mat: 'glas', rot: 0, h: 0, ang: 0 };
+  const PC = { x: 560, y: 340 }, PA = 130;
+  function prismPts() {
+    const loc = [[-PA, PA], [PA, PA], [-PA, -PA]];
+    const r = pr.rot * DEG, cs = Math.cos(r), sn = Math.sin(r);
+    return loc.map(([x, y]) => [PC.x + x * cs - y * sn, PC.y + x * sn + y * cs]);
+  }
+  function drawPrisma(c, o) {
+    const pts = prismPts();
+    fillMedium(c, pts, pr.mat);
+    const sc = { shapes: [shapeFrom(pts, MEDIA[pr.mat].n)], n0: 1 };
+    const a = pr.ang * DEG, lx = 70, ly = PC.y - 60 + pr.h;
+    const tr = trace(sc, lx, ly, Math.cos(a), Math.sin(a), { thr: 0.02, maxDepth: 30, bounds: [0, 0, W, H] });
+    drawSegs(c, hypoHidden() ? tr.segs.slice(0, 1) : tr.segs, null);
+    drawLaser(c, lx, ly, a);
+    if (!o.lens) {
+      textAt(c, `Prisma aus ${MEDIA[pr.mat].name}`, PC.x, Math.max(...pts.map(p => p[1])) + 26, { size: 15, bold: true, color: '#cfe0f5' });
+      const tirN = tr.events.filter(e => e.tir && e.I > 0.2).length;
+      if (!hypoHidden()) textAt(c, tirN ? `Totalreflexion: ${tirN}×` : 'keine Totalreflexion', W - 16, 24, { align: 'right', size: 15, bold: true, color: tirN ? '#4ade80' : '#ffb547', bg: 'rgba(10,16,27,.8)' });
+      if (S.teacher.exact) { const ev = tr.events.filter(e => e.I > 0.2).map(e => fmt(e.inc / DEG, 1) + '°' + (e.tir ? ' TR' : '')).join(', '); textAt(c, ev, 16, H - 20, { align: 'left', size: 13, color: '#ffb547', bg: 'rgba(10,16,27,.8)' }); }
+    }
+  }
+  function prismaControls(b) {
+    b.append(sec('Umlenkprisma',
+      uiRowChips('Einstellung', [['90', '90°-Umlenkung'], ['180', 'Umkehrprisma']], pr.rot === 0 ? '90' : pr.rot === 225 ? '180' : '', k => { pr.rot = k === '90' ? 0 : 225; pr.h = k === '90' ? 0 : 130; renderPanel(); }),
+      uiRange('Prisma drehen', 0, 359, 1, pr.rot, v => { pr.rot = v; }, { show: v => v + '°' }),
+      uiRange('Laserhöhe', -100, 140, 2, pr.h, v => { pr.h = v; }),
+      uiRange('Laser neigen', -20, 20, 1, pr.ang, v => { pr.ang = v; }, { show: v => v + '°' }),
+      uiSelect('Prisma aus', ['wasser', 'plexi', 'glas', 'diamant'], pr.mat, v => { pr.mat = v; }, { labels: { wasser: 'Wasser (Hohlprisma)', plexi: 'Plexiglas', glas: 'Glas', diamant: 'Diamant' } })));
+    b.append(remind('<b>Erinnerung:</b> Totalreflexion gibt es nur, wenn Licht in einen optisch <b>dünneren</b> Stoff übergeht und der Einfallswinkel <b>größer als der Grenzwinkel</b> ist.'));
+    b.append(info('Im Alltag', 'Umlenkprismen stecken in <b>Ferngläsern</b> und <b>Periskopen</b>. Fahrrad-Rückstrahler und Katzenaugen arbeiten wie Umkehrprismen – sie werfen das Licht zurück zum Autofahrer.'));
+  }
+
+  /* ---------- Diamant ---------- */
+  const dm = { mat: 'diamant', x: 0, tilt: 0, bundle: true };
+  const DC = { x: 500, y: 330 }, DS = 440;
+  function stonePts() { return [[-0.28, -0.16], [0.28, -0.16], [0.5, 0], [0.5, 0.025], [0, 0.452], [-0.5, 0.025], [-0.5, 0]].map(([x, y]) => [DC.x + x * DS, DC.y + y * DS]); }
+  function drawDiamant(c, o) {
+    const pts = stonePts();
+    fillMedium(c, pts, dm.mat);
+    c.save(); polyPath(c, pts); c.clip(); c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = px(1);
+    for (const p of pts) { c.beginPath(); c.moveTo(DC.x, DC.y + 0.452 * DS); c.lineTo(p[0], p[1]); c.stroke(); } c.restore();
+    const sc = { shapes: [shapeFrom(pts, MEDIA[dm.mat].n)], n0: 1 };
+    const t = dm.tilt * DEG, hid = hypoHidden();
+    const xs = dm.bundle ? [-0.2, -0.13, -0.065, 0, 0.065, 0.13, 0.2].map(q => q * DS + dm.x) : [dm.x];
+    let nUp = 0, nDown = 0; const res = [];
+    xs.forEach((x0, k) => {
+      const sx = DC.x + x0 - Math.sin(t) * 260, sy = DC.y - 0.16 * DS - Math.cos(t) * 260;
+      const tr = trace(sc, sx, sy, Math.sin(t), Math.cos(t), { thr: 0.03, maxDepth: 30, bounds: [0, 0, W, H] });
+      drawSegs(c, hid ? tr.segs.slice(0, 1) : tr.segs, null, { gain: dm.bundle ? 0.8 : 1 });
+      let up = 0, down = 0;
+      for (const ev of tr.events) { if (ev.n1 <= ev.n2 || ev.tir) continue; const q = ev.I * (1 - ev.R); if (ev.y < DC.y) up += q; else down += q; }
+      const isUp = up >= down; if (isUp) nUp++; else nDown++;
+      res.push({ sx, sy, isUp });
+    });
+    if (!o.lens) {
+      textAt(c, MEDIA[dm.mat].name, DC.x, DC.y + 0.452 * DS + 30, { size: 16, bold: true, color: '#cfe0f5' });
+      textAt(c, 'Licht von oben ↓', 16, 24, { align: 'left', size: 14, color: '#97a7bd' });
+      res.forEach((r, k) => { if (dm.bundle) textAt(c, String(k + 1), r.sx, Math.max(16, r.sy + 14), { size: 12, bold: true, color: hid ? '#cfe0f5' : r.isUp ? '#4ade80' : '#ff6a6a', bg: 'rgba(10,16,27,.8)' }); });
+      if (!hid) {
+        const n = xs.length, bx = 30, by = H - 104;
+        c.save(); c.fillStyle = 'rgba(10,16,27,.88)'; roundRect(c, bx - 10, by - 24, 400, n > 1 ? 104 : 54, 10); c.fill(); c.restore();
+        if (n > 1) {
+          textAt(c, `Von ${n} Strahlen …`, bx, by - 4, { align: 'left', size: 14, color: '#97a7bd' });
+          textAt(c, `↑ kommen ${nUp} oben wieder heraus`, bx, by + 22, { align: 'left', size: 16, bold: true, color: '#4ade80' });
+          textAt(c, `↓ gehen ${nDown} unten verloren`, bx, by + 48, { align: 'left', size: 16, bold: true, color: '#ff6a6a' });
+          textAt(c, '(gezählt wird, wohin der meiste Teil eines Strahls geht)', bx, by + 70, { align: 'left', size: 11, color: '#97a7bd' });
+        } else textAt(c, res[0].isUp ? '↑ Der Strahl kommt oben wieder heraus.' : '↓ Der Strahl geht unten verloren.', bx, by + 2, { align: 'left', size: 16, bold: true, color: res[0].isUp ? '#4ade80' : '#ff6a6a' });
+      }
+    }
+  }
+  function diamantControls(b) {
+    b.append(sec('Diamant',
+      uiSelect('Stein aus', ['diamant', 'glas', 'plexi'], dm.mat, v => { dm.mat = v; }, { labels: { diamant: 'Diamant', glas: 'Glas (Imitat)', plexi: 'Plexiglas' } }),
+      uiRowChips('Licht', [['b', '7 Strahlen'], ['s', '1 Strahl']], dm.bundle ? 'b' : 's', k => { dm.bundle = k === 'b'; renderPanel(); }),
+      !dm.bundle ? uiRange('Strahl verschieben', -110, 110, 2, dm.x, v => { dm.x = v; }) : null,
+      uiRange('Licht neigen', -25, 25, 1, dm.tilt, v => { dm.tilt = v; }, { show: v => v + '°' })));
+    b.append(remind('<b>Erinnerung:</b> Totalreflexion gibt es nur, wenn Licht in einen optisch <b>dünneren</b> Stoff übergeht und der Einfallswinkel <b>größer als der Grenzwinkel</b> ist.'));
+    b.append(info('Hinweise', 'Ein Brillant ist so geschliffen, dass Licht im Inneren mehrmals <b>totalreflektiert</b> wird und oben wieder herauskommt. Darum funkelt er. Glas hat einen <b>größeren Grenzwinkel</b> (ca. 41°) als Diamant (ca. 24°).'));
+  }
+
+  st.draw = (c, o) => { c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip(); if (st.sub === 'faser') drawFaser(c, o); else if (st.sub === 'prisma') drawPrisma(c, o); else drawDiamant(c, o); c.restore(); };
+  st.buildControls = b => { if (st.sub === 'faser') faserControls(b); else if (st.sub === 'prisma') prismaControls(b); else diamantControls(b); };
+  st.tools = () => [lensTool()];
+  st.lensHome = () => ({ x: 500, y: 300 });
+  st.tasksFor = sub => ({
+    faser: { intro: 'Ein gebogener Stab leitet Licht um die Ecke.', items: [
+      'Wie oft wird das Licht im Stab <b>totalreflektiert</b>?',
+      'Biege den Stab immer <b>stärker</b>. Ab wann geht Licht seitlich verloren? Warum?',
+      'Verändere den Einstrahlwinkel. Was passiert bei großen Winkeln?',
+      'Lege den Stab ins <b>Wasser</b>. Warum geht jetzt mehr Licht verloren?',
+      'Wähle einen Stab aus <b>Wasser</b> in Luft – so funktioniert ein leuchtender Wasserstrahl.',
+    ] },
+    prisma: { intro: 'Licht umlenken ohne Spiegel.', items: [
+      'Wähle die <b>90°-Umlenkung</b>. An welcher Fläche wird das Licht totalreflektiert?',
+      'Unter welchem Winkel trifft das Licht dort auf? Vergleiche mit dem Grenzwinkel von Glas.',
+      'Wähle das <b>Umkehrprisma</b>. Wohin läuft das Licht?',
+      'Fülle das Prisma mit <b>Wasser</b>. Warum klappt die Umlenkung jetzt nicht mehr?',
+    ] },
+    diamant: { intro: 'Warum funkelt ein Diamant?', items: [
+      'Verfolge einen <b>einzelnen Strahl</b> durch den Diamanten. Wie oft wird er totalreflektiert?',
+      'Vergleiche <b>Diamant</b> und <b>Glas</b>: Wie viele der 7 Strahlen kommen jeweils oben wieder heraus, wie viele gehen unten verloren?',
+      'Neige das Licht. Was ändert sich?',
+      'Erkläre mit dem Grenzwinkel, warum ein echter Diamant stärker funkelt als ein Glas-Imitat.',
+    ] },
+  })[sub];
+  st.hypoFor = sub => ({
+    faser: {
+      setup: () => `Ein Laser leuchtet in einen <b>gebogenen Stab aus ${MEDIA[fb.core].name}</b>. Außen herum ist <b>${MEDIA[fb.out].name}</b>.`,
+      q: 'Was passiert mit dem Licht im Stab?',
+      opts: ['Es tritt an der ersten Biegung seitlich aus dem Stab heraus.', 'Es wird an den Wänden immer wieder reflektiert und kommt am Ende an.', 'Es wird im Stab verschluckt und kommt nicht weit.'],
+      correct: 1,
+      why: 'Das Licht trifft sehr flach (mit großem Einfallswinkel) auf die Wand – größer als der Grenzwinkel. Darum wird es immer wieder <b>totalreflektiert</b>. Erst bei sehr starker Biegung geht Licht verloren.',
+    },
+    prisma: {
+      setup: () => `Ein Laser leuchtet waagerecht auf ein <b>Prisma aus ${MEDIA[pr.mat].name}</b> mit einem rechten Winkel. Das Licht trifft ${pr.rot === 225 ? 'senkrecht auf die lange Fläche' : 'senkrecht auf eine kurze Fläche'}.`,
+      q: 'Wohin läuft das Licht?',
+      opts: ['Geradeaus durch das Prisma hindurch.', pr.rot === 225 ? 'Es wird zweimal umgelenkt und läuft zurück.' : 'Es wird an der schrägen Fläche um 90° umgelenkt.', 'Es wird an der schrägen Fläche gebrochen und tritt dort aus.'],
+      get correct() { return ['glas', 'plexi', 'diamant'].includes(pr.mat) ? 1 : 2; },
+      why: 'Das Licht trifft unter 45° auf die schräge Fläche. Bei Glas ist 45° größer als der Grenzwinkel (ca. 41°) – es wird <b>totalreflektiert</b>. Bei Wasser (Grenzwinkel ca. 49°) klappt das nicht.',
+    },
+    diamant: {
+      setup: () => `Licht fällt von oben in einen geschliffenen <b>${dm.mat === 'diamant' ? 'Diamanten' : MEDIA[dm.mat].name + '-Stein'}</b>.`,
+      q: 'Was passiert mit dem meisten Licht?',
+      opts: ['Es geht unten durch den Stein hindurch.', 'Es wird im Inneren reflektiert und strahlt oben wieder heraus.', 'Es wird im Stein verschluckt.'],
+      get correct() { return dm.mat === 'diamant' ? 1 : 0; },
+      why: 'Im Diamanten trifft das Licht unten unter großen Winkeln auf die Flächen – größer als sein kleiner Grenzwinkel (ca. 24°). Es wird totalreflektiert und strahlt oben wieder heraus. Bei Glas entkommt viel Licht nach unten.',
+    },
+  })[sub];
+  st.quiz = [
+    { q: 'Warum bleibt das Licht in einem Glasfaserkabel „gefangen“?', opts: ['Weil die Faser innen verspiegelt ist', 'Weil es an der Wand immer wieder totalreflektiert wird', 'Weil das Licht in Glas schneller ist', 'Weil das Kabel schwarz ist'], a: 1, why: 'Das Licht trifft unter großem Winkel auf die Wand – größer als der Grenzwinkel. Darum wird es immer wieder vollständig reflektiert.' },
+    { q: 'Was passiert, wenn man ein Glasfaserkabel <b>sehr stark knickt</b>?', opts: ['Nichts – Licht kommt immer an.', 'Das Licht trifft unter kleinerem Winkel auf die Wand. Ist er kleiner als der Grenzwinkel, tritt Licht aus.', 'Das Licht wird dadurch heller.', 'Das Licht läuft rückwärts.'], a: 1, why: 'Bei starker Biegung wird der Einfallswinkel an der Wand kleiner. Unterschreitet er den Grenzwinkel, geht Licht verloren.' },
+    { q: 'In einem 90°-Umlenkprisma trifft das Licht unter 45° auf die lange Fläche. Warum wird es dort totalreflektiert?', opts: ['Weil 45° größer als der Grenzwinkel von Glas (ca. 41°) ist', 'Weil 45° kleiner als der Grenzwinkel ist', 'Weil die Fläche verspiegelt ist', 'Weil das Licht senkrecht auftrifft'], a: 0, why: 'Totalreflexion tritt auf, wenn der Einfallswinkel größer als der Grenzwinkel ist. 45° > 41°.' },
+    { q: 'Ein Hohlprisma wird mit <b>Wasser</b> gefüllt (Grenzwinkel ca. 49°). Funktioniert die 90°-Umlenkung?', opts: ['Ja, genauso gut wie mit Glas', 'Nein, weil 45° kleiner als 49° ist – das meiste Licht tritt aus.', 'Ja, sogar besser', 'Nein, weil Wasser kein Licht durchlässt'], a: 1, why: 'Der Einfallswinkel von 45° ist kleiner als der Grenzwinkel von Wasser. Darum wird das Licht gebrochen statt totalreflektiert.' },
+    { q: 'Warum funkelt ein echter Diamant stärker als ein gleich geschliffenes Glas?', opts: ['Diamant ist härter.', 'Diamant hat einen viel kleineren Grenzwinkel – Licht wird öfter totalreflektiert.', 'Glas verschluckt alles Licht.', 'Diamant leuchtet selbst.'], a: 1, why: 'Mit einem Grenzwinkel von etwa 24° wird im Diamant fast alles Licht im Inneren totalreflektiert und oben wieder herausgeworfen.' },
+  ];
+  st.tipsFor = sub => ({
+    faser: ['Biege den Stab langsam immer stärker.', 'Die Anzeige unten links zeigt, wie viel Licht am Ende ankommt.', 'Vergleiche Luft und Wasser außen herum.'],
+    prisma: ['Wechsle zwischen 90°-Umlenkung und Umkehrprisma.', 'Vergleiche Glas und Wasser – lass dabei alles andere gleich.', 'Drehe das Prisma langsam: Wann klappt die Umlenkung nicht mehr?'],
+    diamant: ['Zähle, wie viele der 7 Strahlen oben wieder herauskommen.', 'Vergleiche Diamant und Glas.', 'Mit <b>„1 Strahl“</b> kannst du einen einzelnen Weg genau verfolgen.'],
+  })[sub];
+  registerStation(st);
+})();
+/* ---------- Start ---------- */
+load();
+renderNav();
+gotoStation(0);
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
