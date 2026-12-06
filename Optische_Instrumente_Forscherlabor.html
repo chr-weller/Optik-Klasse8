@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Forscherlabor Optische Instrumente</title>
+<style>
+:root{
+  --bg:#0b1220; --stage:#0a101b; --panel:#131d2c; --panel2:#1a2738; --line:#2a3b52;
+  --text:#e9eef6; --muted:#97a7bd; --accent:#ffb547; --accent2:#7cc4ff;
+  --ok:#4ade80; --bad:#f87171; --laser:#ff4040;
+  --r:10px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+#app{display:grid;grid-template-rows:auto 1fr;grid-template-columns:100%;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#0f1828;border-bottom:1px solid var(--line);min-height:50px}
+#logo{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap;cursor:default;user-select:none}
+#logo svg{flex:none}
+#logo small{display:block;font-weight:400;color:var(--muted);font-size:11px;line-height:1}
+nav#stations{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+nav#stations::-webkit-scrollbar{display:none}
+nav#stations button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 10px;cursor:pointer;white-space:nowrap;line-height:1.15;text-align:left}
+nav#stations button b{display:block;font-size:11px;color:var(--muted);font-weight:600}
+nav#stations button.on{background:var(--accent);color:#1b1300;border-color:var(--accent)}
+nav#stations button.on b{color:#3d2a00}
+#hdrRight{display:flex;gap:6px;align-items:center}
+#studentName{width:130px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 11px;cursor:pointer;line-height:1.1;touch-action:manipulation}
+.btn:hover{border-color:#40587a}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#1b1300;font-weight:600}
+.btn.on{background:#294669;border-color:var(--accent2)}
+.btn.sm{padding:4px 8px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;min-height:0;min-width:0}
+#stage{position:relative;background:var(--stage);min-width:0;min-height:0;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#subtabs{position:absolute;top:8px;left:8px;display:flex;gap:4px;background:rgba(15,24,40,.85);padding:4px;border-radius:10px;border:1px solid var(--line);z-index:3}
+#subtabs:empty{display:none}
+#subtabs button{border:0;background:transparent;padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+#subtabs button.on{background:var(--accent2);color:#04213a;font-weight:600}
+#tools{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;z-index:3;flex-wrap:wrap}
+#tools .btn{background:rgba(26,39,56,.92)}
+#taskcard{position:absolute;top:8px;right:8px;max-width:310px;z-index:4;background:rgba(19,29,44,.96);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+#taskcard .hd{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;user-select:none;font-weight:600}
+#taskcard .hd .chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+#taskcard.closed .chev{transform:rotate(-90deg)}
+#taskcard .bd{padding:0 12px 10px;font-size:13.5px;max-height:calc(100vh - 190px);overflow:auto}
+#taskcard .cnt{background:var(--accent);color:#1b1300;border-radius:999px;padding:0 7px;font-size:12px}
+#taskcard.closed .bd{display:none}
+#taskcard .intro{color:var(--muted);margin:0 0 6px}
+#taskcard label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
+#taskcard input{margin-top:3px;accent-color:var(--ok);width:16px;height:16px;flex:none}
+#taskcard label.done span{color:var(--muted);text-decoration:line-through}
+#panel{display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
+#ptabs{display:flex;border-bottom:1px solid var(--line)}
+#ptabs button{flex:1;border:0;background:transparent;padding:10px 4px;cursor:pointer;border-bottom:3px solid transparent;color:var(--muted);font-weight:600}
+#ptabs button.on{color:var(--text);border-bottom-color:var(--accent)}
+#pbody{flex:1;overflow-y:auto;padding:10px 12px;min-height:0}
+#pfoot{border-top:1px solid var(--line);padding:8px 12px;display:flex;gap:6px;align-items:center}
+#pfoot .hint{font-size:12px;color:var(--muted);flex:1}
+.sec{margin:0 0 12px}
+.sec h4{margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}
+.row>label{min-width:96px;color:var(--muted);font-size:14px}
+.ctl{display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+.ctl input[type=range]{flex:1;min-width:0;accent-color:var(--accent)}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+.lock{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font-size:12px}
+.locked{opacity:.4;pointer-events:none}
+.locktag{font-size:11px;color:var(--accent);margin-left:4px}
+.speedbar{height:8px;border-radius:4px;background:#2a3b52;overflow:hidden;flex:1}
+.speedbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd27a,#ffb547)}
+.mediumchip{display:inline-flex;align-items:center;gap:6px}
+.mediumchip i{width:12px;height:12px;border-radius:3px;display:inline-block;border:1px solid rgba(255,255,255,.3)}
+.note{font-size:13px;color:var(--muted);background:var(--panel2);border-radius:8px;padding:8px 10px;margin:8px 0}
+.note b{color:var(--text)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 11px;cursor:pointer;font-size:14px}
+.chip.on{background:var(--accent);color:#1b1300;border-color:var(--accent);font-weight:600}
+table.mt{width:100%;border-collapse:collapse;font-size:14px}
+table.mt th{font-size:12px;color:var(--muted);text-align:left;padding:4px 3px;border-bottom:1px solid var(--line);font-weight:600}
+table.mt td{padding:3px;border-bottom:1px solid #1f2d40;vertical-align:middle}
+table.mt input{width:58px;padding:4px 5px;border-radius:6px;border:1px solid var(--line);background:#0f1828}
+table.mt input.ok{border-color:var(--ok);background:#0f2a1a}
+table.mt input.bad{border-color:var(--bad);background:#2d1416}
+table.mt td.auto{color:var(--muted);font-size:13px}
+table.mt .del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;padding:0 4px}
+#plot{width:100%;height:210px;display:block;background:#0f1828;border-radius:8px;border:1px solid var(--line)}
+.sb{background:var(--panel2);border-radius:8px;padding:8px 10px;margin:8px 0;line-height:2.1}
+.sb select{padding:3px 4px;margin:0 2px}
+.reslist{list-style:none;padding:0;margin:6px 0}
+.reslist li{background:#0f1828;border:1px solid var(--line);border-radius:8px;padding:7px 30px 7px 10px;margin:5px 0;position:relative;font-size:14px}
+.reslist li button{position:absolute;right:4px;top:4px}
+textarea{width:100%;min-height:60px;background:#0f1828;border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+.pred{display:flex;gap:6px;margin:6px 0}
+.pred .btn{flex:1;font-weight:700;font-size:16px}
+#modal{position:fixed;inset:0;background:rgba(3,7,14,.72);display:none;align-items:center;justify-content:center;z-index:20;padding:16px}
+#modal.show{display:flex}
+#mbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px 18px;box-shadow:0 16px 60px rgba(0,0,0,.6)}
+#mbox h3{margin:0 0 8px}
+.qopt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer}
+.qopt.ok{border-color:var(--ok);background:#12301f}
+.qopt.bad{border-color:var(--bad);background:#341619}
+.qfb{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14px}
+.qprog{display:flex;gap:4px;margin:0 0 10px}
+.qprog i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.qprog i.ok{background:var(--ok)}.qprog i.bad{background:var(--bad)}.qprog i.cur{background:var(--accent)}
+canvas.qimg{width:100%;max-width:520px;height:auto;display:block;margin:8px auto;border-radius:10px;background:#0a101b}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:#20324a;border:1px solid var(--accent2);padding:10px 16px;border-radius:12px;z-index:30;transition:.25s;max-width:min(560px,90vw);pointer-events:none;font-size:15px}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.kbd{font-size:12px;color:var(--muted)}
+@media (max-width:1200px){ main{grid-template-columns:minmax(0,1fr) 330px} nav#stations button{padding:4px 7px} }
+@media (max-width:980px){
+  main{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) 42%}
+  #panel{border-left:0;border-top:1px solid var(--line)}
+  #logo span{display:none}
+}
+/* ---- kompakte Seitenleiste ---- */
+#pbody{padding:10px 12px}
+.sec{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #1f2d40}
+.sec:last-child{border-bottom:0}
+.sec h4{margin:0 0 4px;font-size:11.5px}
+.row{margin:4px 0;gap:6px;flex-wrap:nowrap}
+.row>label{min-width:92px;max-width:92px;font-size:13.5px;line-height:1.2}
+select{padding:4px 6px;font-size:14px}
+.ctl .val{font-size:12.5px;color:var(--muted);min-width:40px;text-align:right}
+.fine{border:1px solid var(--line);background:var(--panel2);border-radius:6px;width:26px;height:26px;padding:0;cursor:pointer;flex:none;line-height:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:nowrap}
+.seg button{border:0;background:var(--panel2);padding:5px 9px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#1b1300;font-weight:600}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.btns .btn{padding:6px 10px;font-size:14px}
+.tog{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:4px 11px;font-size:13.5px;cursor:pointer}
+.tog.on{background:#294669;border-color:var(--accent2)}
+.speeds .sp{display:grid;grid-template-columns:92px 1fr auto;gap:6px;align-items:center;margin:3px 0;font-size:13.5px}
+.speedbar{height:7px}
+details.info{background:var(--panel2);border-radius:8px;padding:6px 10px;margin:6px 0;font-size:13px;color:var(--muted)}
+details.info summary{cursor:pointer;color:var(--text);font-size:13.5px}
+details.info div{margin-top:6px}
+details.info b{color:var(--text)}
+.note{font-size:13px;padding:7px 9px;margin:6px 0}
+.mini{font-size:12.5px;color:var(--muted);margin:4px 0}
+/* ---- Hypothese ---- */
+.hyhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.hyhead b{font-size:17px}.hyhead span{color:var(--muted);font-size:13px}
+.setup{background:#10233a;border:1px solid #24486f;border-radius:10px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+.setup .cap{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent2);margin-bottom:3px;font-weight:600}
+.hq{font-weight:600;margin:4px 0 8px;font-size:15px}
+.hopt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);cursor:pointer;font-size:14px}
+.hopt i{font-style:normal;font-weight:700;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#2a3b52;color:#0b1220;flex:none}
+.hopt.sel{border-color:var(--accent);background:#2e2614}
+.hopt.ok{border-color:var(--ok);background:#12301f}
+.hopt:disabled{cursor:default;opacity:1}
+
+.layergrid{display:grid;grid-template-columns:20px 1fr 20px 1fr;gap:4px 6px;align-items:center;margin:4px 0}
+.layergrid select{width:100%}
+#subtabs .subnum{color:inherit;opacity:.75;font-size:12px}
+.remind{font-size:12.5px;color:#cfe0f5;background:#14263d;border-left:3px solid var(--accent2);border-radius:6px;padding:5px 8px;margin:6px 0;line-height:1.35}
+.remind b{color:var(--accent2)}
+ul.tips{margin:4px 0 2px;padding-left:18px}
+ul.tips li{margin:5px 0;line-height:1.35}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div id="logo" title="Forscherlabor Optische Instrumente">
+    <svg width="30" height="30" viewBox="0 0 30 30"><line x1="0" y1="15" x2="30" y2="15" stroke="#97a7bd" stroke-width="1"/><path d="M15 3 Q21 15 15 27 Q9 15 15 3Z" fill="#3cc9b0" opacity=".55" stroke="#8ff0dc"/><path d="M1 9 L15 9 L27 19" stroke="#ffb547" stroke-width="2" fill="none"/><path d="M1 21 L15 21 L27 11" stroke="#ffb547" stroke-width="2" fill="none" opacity=".6"/></svg>
+    <span>Forscherlabor<small>Optische Instrumente · Kl. 8</small></span>
+  </div>
+  <nav id="stations"></nav>
+</header>
+<main>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="subtabs"></div>
+    <div id="taskcard" class="closed"><div class="hd"><span>📋 Forscheraufträge</span><span class="chev">▾</span></div><div class="bd"></div></div>
+    <div id="tools"></div>
+  </div>
+  <aside id="panel">
+    <div id="ptabs"><button data-t="hyp">💡 Hypothese</button><button data-t="ctl" class="on">🔬 Versuch</button></div>
+    <div id="pbody"></div>
+    <div id="pfoot"><span class="hint" id="foothint"></span><button class="btn" id="btnQuiz">Quiz (freiwillig)</button></div>
+  </aside>
+</main>
+</div>
+<div id="modal"><div id="mbox"></div></div>
+<div id="toast"></div>
+<script>
+const SLIM = true;
+'use strict';
+/* =====================================================================
+   Forscherlabor Lichtbrechung – Kern (Hilfsfunktionen, Raytracer, UI)
+   ===================================================================== */
+const DEG = Math.PI / 180;
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (x, d = 0) => (Math.round(x * 10 ** d) / 10 ** d).toFixed(d).replace('.', ',');
+const parseNum = s => { if (s == null) return NaN; s = String(s).trim().replace(',', '.').replace('°', ''); return s === '' ? NaN : Number(s); };
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    const v = attrs[k];
+    if (k === 'class') e.className = v;
+    else if (k === 'html') e.innerHTML = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v === true) e.setAttribute(k, '');
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+
+/* ---------- Stoffe ---------- */
+const MEDIA = {
+  luft:    { name: 'Luft',      n: 1.000, fill: null,                       edge: 'rgba(255,255,255,.0)', chip: '#1b2536' },
+  wasser:  { name: 'Wasser',    n: 1.333, fill: 'rgba(40,115,255,0.30)',    edge: 'rgba(120,175,255,.85)', chip: '#2f6fe0' },
+  plexi:   { name: 'Plexiglas', n: 1.49,  fill: 'rgba(175,225,255,0.20)',   edge: 'rgba(200,235,255,.9)',  chip: '#9fd6f2' },
+  glas:    { name: 'Glas',      n: 1.52,  fill: 'rgba(60,215,190,0.24)',    edge: 'rgba(130,240,220,.9)',  chip: '#3cc9b0' },
+  diamant: { name: 'Diamant',   n: 2.42,  fill: 'rgba(225,232,255,0.34)',   edge: 'rgba(255,255,255,.95)', chip: '#e3e8ff' },
+};
+const MKEYS = ['luft', 'wasser', 'plexi', 'glas', 'diamant'];
+const IN = { luft: 'in der Luft', wasser: 'im Wasser', plexi: 'im Plexiglas', glas: 'im Glas', diamant: 'im Diamanten' };
+const PINCOL = ['#ffd166', '#7cc4ff', '#4ade80', '#f472b6', '#c4b5fd', '#fca5a5'];
+const NUMS = ['①', '②', '③', '④', '⑤', '⑥'];
+function mLabel(k) { const m = MEDIA[k]; return S.teacher.numbers ? `${m.name} (n = ${fmt(m.n, 2)})` : m.name; }
+function snellOut(n1, n2, a) { const s = n1 / n2 * Math.sin(a); return Math.abs(s) > 1 ? null : Math.asin(s); }
+function critAngle(n1, n2) { return n1 > n2 ? Math.asin(n2 / n1) : null; }
+function fresnelR(n1, n2, cosI) {
+  const k = 1 - (n1 / n2) ** 2 * (1 - cosI * cosI);
+  if (k < 0) return 1;
+  const cosT = Math.sqrt(k);
+  const rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+  const rp = (n1 * cosT - n2 * cosI) / (n1 * cosT + n2 * cosI);
+  return (rs * rs + rp * rp) / 2;
+}
+
+/* ---------- Raytracer (2D, Polygone mit Stoffen) ---------- */
+function shapeFrom(pts, n, opt = {}) {
+  const edges = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (opt.open && i === pts.length - 1) break;
+    edges.push({ ax: a[0], ay: a[1], bx: b[0], by: b[1], arc: opt.arcs ? opt.arcs[i] || null : null, id: Math.random() });
+  }
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+  return { pts, n, nf: opt.nf || null, edges, box: [x0, y0, x1, y1], tag: opt.tag };
+}
+function pip(x, y, pts) {
+  let ins = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) ins = !ins;
+  }
+  return ins;
+}
+function mediumAt(scene, x, y, lam) {
+  for (let i = scene.shapes.length - 1; i >= 0; i--) {
+    const s = scene.shapes[i];
+    if (x < s.box[0] || x > s.box[2] || y < s.box[1] || y > s.box[3]) continue;
+    if (pip(x, y, s.pts)) return s.nf ? s.nf(lam) : s.n;
+  }
+  return scene.n0f ? scene.n0f(y) : scene.n0;
+}
+function raySeg(ox, oy, dx, dy, e) {
+  const ex = e.bx - e.ax, ey = e.by - e.ay;
+  const den = dx * ey - dy * ex;
+  if (Math.abs(den) < 1e-12) return Infinity;
+  const t = ((e.ax - ox) * ey - (e.ay - oy) * ex) / den;
+  const u = ((e.ax - ox) * dy - (e.ay - oy) * dx) / den;
+  if (t > 1e-6 && u >= -1e-9 && u <= 1 + 1e-9) return t;
+  return Infinity;
+}
+function rayBoxExit(x, y, dx, dy, b) {
+  let t = Infinity;
+  if (dx > 1e-12) t = Math.min(t, (b[2] - x) / dx); else if (dx < -1e-12) t = Math.min(t, (b[0] - x) / dx);
+  if (dy > 1e-12) t = Math.min(t, (b[3] - y) / dy); else if (dy < -1e-12) t = Math.min(t, (b[1] - y) / dy);
+  return Math.max(0, t);
+}
+/* trace: liefert Liniensegmente (mit Intensität) und Ereignisse an Grenzflächen */
+function trace(scene, ox, oy, dx, dy, opt = {}) {
+  const thr = opt.thr ?? 0.02, maxDepth = opt.maxDepth ?? 40, lam = opt.lam ?? 589;
+  const bounds = opt.bounds || [-5000, -5000, 5000, 5000];
+  const segs = [], events = [];
+  const L = Math.hypot(dx, dy); dx /= L; dy /= L;
+  const stack = [{ x: ox, y: oy, dx, dy, I: opt.I ?? 1, depth: 0, skip: null, main: true }];
+  let guard = 0;
+  while (stack.length && guard++ < 6000) {
+    const r = stack.pop();
+    let tmin = Infinity, hit = null;
+    for (const s of scene.shapes) for (const e of s.edges) {
+      if (e === r.skip) continue;
+      const t = raySeg(r.x, r.y, r.dx, r.dy, e);
+      if (t < tmin) { tmin = t; hit = e; }
+    }
+    const tb = rayBoxExit(r.x, r.y, r.dx, r.dy, bounds);
+    const nHere = mediumAt(scene, r.x + r.dx * 0.5, r.y + r.dy * 0.5, lam);
+    if (!hit || tmin > tb) { segs.push({ x1: r.x, y1: r.y, x2: r.x + r.dx * tb, y2: r.y + r.dy * tb, I: r.I, n: nHere, main: r.main, out: true }); continue; }
+    const px = r.x + r.dx * tmin, py = r.y + r.dy * tmin;
+    segs.push({ x1: r.x, y1: r.y, x2: px, y2: py, I: r.I, n: nHere, main: r.main });
+    if (r.depth >= maxDepth) continue;
+    const eps = 1e-3;
+    const n1 = mediumAt(scene, px - r.dx * eps, py - r.dy * eps, lam);
+    const n2 = mediumAt(scene, px + r.dx * eps, py + r.dy * eps, lam);
+    if (Math.abs(n1 - n2) < 1e-9) { stack.push({ x: px, y: py, dx: r.dx, dy: r.dy, I: r.I, depth: r.depth + 1, skip: hit, main: r.main }); continue; }
+    let nx, ny;
+    if (hit.arc) { nx = px - hit.arc[0]; ny = py - hit.arc[1]; }
+    else { nx = -(hit.by - hit.ay); ny = hit.bx - hit.ax; }
+    const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+    let cosI = -(nx * r.dx + ny * r.dy);
+    if (cosI < 0) { nx = -nx; ny = -ny; cosI = -cosI; }
+    cosI = Math.min(1, cosI);
+    const eta = n1 / n2, k = 1 - eta * eta * (1 - cosI * cosI);
+    const rx = r.dx + 2 * cosI * nx, ry = r.dy + 2 * cosI * ny;
+    const ev = { x: px, y: py, n1, n2, inc: Math.acos(cosI), nx, ny, I: r.I, tir: k < 0, main: r.main, depth: r.depth, edge: hit };
+    events.push(ev);
+    if (k < 0) { stack.push({ x: px, y: py, dx: rx, dy: ry, I: r.I, depth: r.depth + 1, skip: hit, main: r.main }); continue; }
+    const cosT = Math.sqrt(k);
+    const tx = eta * r.dx + (eta * cosI - cosT) * nx, ty = eta * r.dy + (eta * cosI - cosT) * ny;
+    const R = fresnelR(n1, n2, cosI);
+    ev.out = Math.acos(cosT); ev.R = R;
+    if (r.I * R > thr) stack.push({ x: px, y: py, dx: rx, dy: ry, I: r.I * R, depth: r.depth + 1, skip: hit, main: false });
+    if (r.I * (1 - R) > thr) stack.push({ x: px, y: py, dx: tx, dy: ty, I: r.I * (1 - R), depth: r.depth + 1, skip: hit, main: r.main });
+  }
+  return { segs, events };
+}
+
+/* ---------- Ansicht / Zeichnen ---------- */
+const cv = $('#cv'); const ctx = cv.getContext('2d');
+const VIEW = { scale: 1, ox: 0, oy: 0, dpr: 1, cw: 100, ch: 100 };
+const px = v => v / VIEW.scale;
+function setWorldTransform(c) { c.setTransform(VIEW.dpr * VIEW.scale, 0, 0, VIEW.dpr * VIEW.scale, VIEW.dpr * VIEW.ox, VIEW.dpr * VIEW.oy); }
+function toWorld(cx, cy) { return { x: (cx - VIEW.ox) / VIEW.scale, y: (cy - VIEW.oy) / VIEW.scale }; }
+function toScreen(x, y) { return { x: x * VIEW.scale + VIEW.ox, y: y * VIEW.scale + VIEW.oy }; }
+
+function beamColor(c) { return c || [255, 60, 60]; }
+function drawSegs(c, segs, col, opt = {}) {
+  col = beamColor(col);
+  c.save();
+  c.globalCompositeOperation = 'lighter';
+  c.lineCap = 'round';
+  const w = opt.w ?? 2.4;
+  for (const s of segs) {
+    const vis = Math.min(1, Math.sqrt(s.I) * (opt.gain ?? 1));
+    if (vis < 0.03) continue;
+    c.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${0.22 * vis})`;
+    c.lineWidth = px(w * 4.2);
+    c.beginPath(); c.moveTo(s.x1, s.y1); c.lineTo(s.x2, s.y2); c.stroke();
+    c.strokeStyle = `rgba(${Math.min(255, col[0] + 60)},${Math.min(255, col[1] + 60)},${Math.min(255, col[2] + 60)},${0.95 * vis})`;
+    c.lineWidth = px(w);
+    c.beginPath(); c.moveTo(s.x1, s.y1); c.lineTo(s.x2, s.y2); c.stroke();
+  }
+  c.restore();
+}
+function polyPath(c, pts) { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); }
+function fillMedium(c, pts, key, opt = {}) {
+  const m = MEDIA[key]; if (!m || !m.fill) return;
+  polyPath(c, pts);
+  c.fillStyle = m.fill; c.fill();
+  if (opt.edge !== false) { c.strokeStyle = m.edge; c.lineWidth = px(1.6); c.stroke(); }
+}
+function dashedLine(c, x1, y1, x2, y2, col = 'rgba(255,200,90,.9)', w = 1.4, dash = [7, 6]) {
+  c.save(); c.strokeStyle = col; c.lineWidth = px(w); c.setLineDash(dash.map(px));
+  c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore();
+}
+function textAt(c, s, x, y, opt = {}) {
+  c.save();
+  c.font = `${opt.bold ? '600 ' : ''}${px(opt.size || 14)}px system-ui, sans-serif`;
+  c.fillStyle = opt.color || '#e9eef6';
+  c.textAlign = opt.align || 'center'; c.textBaseline = opt.base || 'middle';
+  if (opt.bg) {
+    const w = c.measureText(s).width + px(10), hh = px((opt.size || 14) + 8);
+    let bx = x - (c.textAlign === 'center' ? w / 2 : c.textAlign === 'right' ? w - px(5) : px(5));
+    c.fillStyle = opt.bg; roundRect(c, bx, y - hh / 2, w, hh, px(6)); c.fill();
+    c.fillStyle = opt.color || '#e9eef6';
+  }
+  c.fillText(s, x, y); c.restore();
+}
+function roundRect(c, x, y, w, hh, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + hh, r); c.arcTo(x + w, y + hh, x, y + hh, r); c.arcTo(x, y + hh, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+/* Gradskala wie an der optischen Scheibe: 0° am Lot, 90° an der Grenzfläche */
+function drawScale(c, cx, cy, R, opt = {}) {
+  const rot = opt.rot || 0; // Drehung des Lots (rad), 0 = senkrecht
+  c.save();
+  c.translate(cx, cy); c.rotate(rot);
+  c.lineWidth = px(1);
+  c.strokeStyle = 'rgba(255,255,255,.14)';
+  c.beginPath(); c.arc(0, 0, R, 0, 2 * Math.PI); c.stroke();
+  const step = opt.step || 1;
+  for (let d = 0; d < 360; d += step) {
+    const a = d * DEG; const sx = Math.sin(a), sy = -Math.cos(a);
+    const v = d % 10 === 0 ? 16 : d % 5 === 0 ? 10 : 5.5;
+    c.strokeStyle = d % 10 === 0 ? 'rgba(255,255,255,.95)' : d % 5 === 0 ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.5)';
+    c.lineWidth = px(d % 10 === 0 ? 1.4 : 1);
+    c.beginPath(); c.moveTo(sx * R, sy * R); c.lineTo(sx * (R + px(v)), sy * (R + px(v))); c.stroke();
+  }
+  c.fillStyle = 'rgba(255,255,255,.92)';
+  c.font = `${px(opt.font || 12)}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let d = 0; d < 360; d += 10) {
+    const a = d * DEG; let v = d % 180; v = v <= 90 ? v : 180 - v;
+    const rr = R + px(opt.labelOff || 28);
+    c.save(); c.translate(Math.sin(a) * rr, -Math.cos(a) * rr); c.rotate(a + (d > 90 && d < 270 ? Math.PI : 0));
+    c.fillText(String(v), 0, 0); c.restore();
+  }
+  c.restore();
+}
+/* Laser: Gehäuse an Position (x,y), strahlt in Richtung ang (rad) */
+function drawLaser(c, x, y, ang, opt = {}) {
+  c.save(); c.translate(x, y); c.rotate(ang);
+  const L = px(64), W = px(20);
+  roundRect(c, -L, -W / 2, L, W, px(4));
+  const g = c.createLinearGradient(0, -W / 2, 0, W / 2); g.addColorStop(0, '#5b6a80'); g.addColorStop(.5, '#8a98ad'); g.addColorStop(1, '#3d4757');
+  c.fillStyle = g; c.fill();
+  c.strokeStyle = opt.active ? '#ffb547' : 'rgba(255,255,255,.35)'; c.lineWidth = px(opt.active ? 2 : 1); c.stroke();
+  c.fillStyle = opt.color || '#ff4040'; c.fillRect(-px(6), -px(4), px(6), px(8));
+  c.fillStyle = 'rgba(0,0,0,.35)'; for (let i = 0; i < 4; i++) c.fillRect(-L + px(10 + i * 7), -W / 2 + px(4), px(3), W - px(8));
+  c.restore();
+}
+function drawEye(c, x, y, dir = 0, size = 1) {
+  c.save(); c.translate(x, y); c.rotate(dir); c.scale(size, size);
+  c.fillStyle = '#f5f1e8'; c.beginPath(); c.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#3b7dd8'; c.beginPath(); c.arc(6, 0, 8, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#0b1220'; c.beginPath(); c.arc(8, 0, 3.8, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#c9b48a'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 0, 22, 12, 0, 0, Math.PI * 2); c.stroke();
+  c.restore();
+}
+function arcAngle(c, cx, cy, r, a0, a1, col) {
+  c.save(); c.strokeStyle = col; c.lineWidth = px(2);
+  c.beginPath(); c.arc(cx, cy, r, Math.min(a0, a1), Math.max(a0, a1)); c.stroke(); c.restore();
+}
+
+/* ---------- Zustand ---------- */
+const S = {
+  idx: 0, ptab: 'hyp',
+  teacher: { exact: false, numbers: false },
+  data: {},   // key -> {tasks:{}}   (wird gespeichert)
+  hypo: {},   // key -> {choice, revealed, ...} (nur für diese Sitzung)
+  lens: { on: false, r: 95, z: 3 },
+};
+function D(key) { return S.data[key] || (S.data[key] = { tasks: {} }); }
+let saveTimer = null;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { try { localStorage.setItem('forscherlabor-optik-v1', JSON.stringify({ data: S.data, teacher: S.teacher })); } catch (e) { } }, 300);
+}
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem('forscherlabor-optik-v1') || 'null');
+    if (o) { S.data = o.data || {}; if (o.teacher) S.teacher = o.teacher; }
+  } catch (e) { }
+}
+
+/* ---------- Stationen ---------- */
+const STATIONS = [];
+let ST = null;
+function registerStation(st) { STATIONS.push(st); }
+function stKey(st = ST) { return st.id + (st.sub ? ':' + st.sub : ''); }
+
+function toast(msg, ms = 2600) {
+  const t = $('#toast'); t.innerHTML = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+let dirty = true;
+function need() { dirty = true; }
+
+function enterView() {
+  S.lens.on = false;
+  const hy = !SLIM && ST.hypoFor && ST.hypoFor(ST.sub);
+  S.ptab = hy && !HS().revealed ? 'hyp' : 'ctl';
+  renderPtabs(); renderSubtabs(); renderTools(); renderTaskcard(); renderPanel();
+  resize(); need();
+}
+function gotoStation(i) {
+  S.idx = i; ST = STATIONS[i];
+  if (!ST._inited) { ST._inited = true; ST.init && ST.init(); }
+  for (const b of $('#stations').children) b.classList.toggle('on', +b.dataset.i === i);
+  $('#foothint').textContent = ST.quiz && ST.quiz.length ? `${ST.quiz.length} Fragen zum Selbsttest` : '';
+  $('#btnQuiz').disabled = !(ST.quiz && ST.quiz.length);
+  $('#pfoot').style.display = SLIM ? 'none' : '';
+  enterView();
+}
+function setSub(id) {
+  if (ST.sub === id) return;
+  ST.sub = id; ST.onSub && ST.onSub(id);
+  enterView();
+}
+function renderNav() {
+  const nav = $('#stations'); nav.innerHTML = '';
+  STATIONS.forEach((st, i) => nav.append(h('button', { 'data-i': i, onclick: () => gotoStation(i) }, h('b', null, 'Station ' + st.num), st.short)));
+}
+function renderSubtabs() {
+  const box = $('#subtabs'); box.innerHTML = '';
+  if (!ST.subtabs) return;
+  ST.subtabs.forEach((t, i) => box.append(h('button', { class: ST.sub === t.id ? 'on' : '', onclick: () => setSub(t.id) }, h('b', { class: 'subnum' }, ST.num + 'abcdef'[i]), ' ' + t.label)));
+}
+function renderTools() {
+  const box = $('#tools'); box.innerHTML = '';
+  const list = ST.tools ? ST.tools() : [];
+  for (const t of list) {
+    const b = h('button', { class: 'btn' + (t.on && t.on() ? ' on' : ''), title: t.title || '', onclick: () => { t.click(); renderTools(); need(); } }, t.label);
+    box.append(b);
+  }
+}
+function lensTool() {
+  return { label: '🔍 Zoom', title: 'Ausschnitt vergrößert anzeigen', on: () => S.lens.on, click: () => { S.lens.on = !S.lens.on; if (S.lens.on && ST.lensHome) { const p = ST.lensHome(); const s = toScreen(p.x, p.y); S.lens.sx = s.x; S.lens.sy = s.y; } } };
+}
+function subLabel() { if (!ST.subtabs) return 'Station ' + ST.num; const i = ST.subtabs.findIndex(t => t.id === ST.sub); return 'Station ' + ST.num + 'abcdef'[i]; }
+function renderTips(card, bd) {
+  const t = ST.tipsFor ? ST.tipsFor(ST.sub) : null;
+  if (!t || !t.length) { card.style.display = 'none'; return; }
+  card.style.display = ''; bd.innerHTML = '';
+  $('.hd span', card).innerHTML = `💡 Forschertipps <span class="cnt">${t.length}</span>`;
+  const ul = h('ul', { class: 'tips' });
+  t.forEach(txt => ul.append(h('li', { html: txt })));
+  bd.append(ul);
+}
+function renderTaskcard() {
+  const card = $('#taskcard'); const bd = $('.bd', card);
+  if (SLIM) { renderTips(card, bd); return; }
+  const t = ST.tasksFor ? ST.tasksFor(ST.sub) : null;
+  if (!t) { card.style.display = 'none'; return; }
+  card.style.display = '';
+  bd.innerHTML = '';
+  const d = D(stKey()).tasks; const done = t.items.filter((_, i) => d[i]).length;
+  $('.hd span', card).innerHTML = `📋 Forscheraufträge ${subLabel().replace('Station ', '')} <span class="cnt">${done}/${t.items.length}</span>`;
+  if (t.intro) bd.append(h('p', { class: 'intro' }, t.intro));
+  t.items.forEach((txt, i) => {
+    const cb = h('input', { type: 'checkbox' }); cb.checked = !!d[i];
+    const lab = h('label', { class: d[i] ? 'done' : '' }, cb, h('span', { html: (i + 1) + '. ' + txt }));
+    cb.onchange = () => { d[i] = cb.checked; save(); renderTaskcard(); };
+    bd.append(lab);
+  });
+}
+$('#taskcard .hd').onclick = () => { $('#taskcard').classList.toggle('closed'); placeTaskcard(); };
+
+/* ---------- Panel: Reiter Hypothese | Versuch ---------- */
+function renderPtabs() {
+  $('#ptabs').style.display = SLIM ? 'none' : '';
+  const hy = ST && ST.hypoFor && ST.hypoFor(ST.sub);
+  for (const x of $('#ptabs').children) {
+    x.classList.toggle('on', x.dataset.t === S.ptab);
+    if (x.dataset.t === 'hyp') x.style.display = hy ? '' : 'none';
+  }
+}
+for (const b of $('#ptabs').children) b.onclick = () => {
+  if (S.ptab === 'hyp' && b.dataset.t === 'ctl') HS().revealed = true; // wer zum Versuch wechselt, hat ihn gesehen
+  S.ptab = b.dataset.t; renderPtabs(); renderPanel(); need();
+};
+function renderPanel() {
+  const body = $('#pbody'); body.innerHTML = '';
+  if (S.ptab === 'hyp') renderHypo(body);
+  else ST.buildControls && ST.buildControls(body);
+}
+
+/* ---------- Hypothese ---------- */
+function HS(key = stKey()) { return S.hypo[key] || (S.hypo[key] = { choice: null, revealed: false, prepared: false }); }
+function hypoHidden() { return !SLIM && !!(ST && ST.hypoFor && ST.hypoFor(ST.sub) && S.ptab === 'hyp' && !HS().revealed); }
+const CANDCOL = ['#7cc4ff', '#4ade80', '#f472b6', '#fde68a'];
+function renderHypo(body) {
+  const hy = ST.hypoFor(ST.sub); const hs = HS();
+  if (!hs.prepared) { hs.prepared = true; hs.err = hy.prepare ? hy.prepare(hs) || null : null; }
+  body.append(h('div', { class: 'hyhead' }, h('b', null, 'Hypothese'), h('span', null, subLabel())));
+  body.append(h('div', { class: 'setup' }, h('div', { class: 'cap' }, '👁 Das siehst du im Versuch'), h('div', { html: hy.setup() })));
+  if (hs.err) {
+    body.append(note(hs.err));
+    body.append(h('button', { class: 'btn', onclick: () => { hs.prepared = false; renderPanel(); need(); } }, '↺ Erneut versuchen'));
+    return;
+  }
+  body.append(h('div', { class: 'hq', html: hy.q }));
+  const opts = hs.opts || hy.opts; const correct = hs.correct ?? hy.correct;
+  opts.forEach((o, i) => {
+    const isSel = hs.choice === i, showAns = hs.revealed && hs.showAns;
+    const cls = 'hopt' + (isSel ? ' sel' : '') + (showAns && i === correct ? ' ok' : '');
+    body.append(h('button', { class: cls, disabled: hs.revealed, onclick: () => { hs.choice = i; renderPanel(); need(); } },
+      h('i', { style: hy.rays && i < 3 ? `background:${CANDCOL[i]}` : '' }, 'ABCD'[i]), h('span', { html: o })));
+  });
+  if (!hs.revealed) {
+    body.append(h('div', { class: 'kbd', style: 'margin:8px 0' }, 'Überlege dir auch eine Begründung für deine Vermutung.'));
+    body.append(h('button', { class: 'btn pri', style: 'width:100%', disabled: hs.choice == null, onclick: () => {
+      hs.revealed = true; S.ptab = 'ctl'; renderPtabs(); renderPanel(); need();
+      toast(`Deine Vermutung: <b>${'ABCD'[hs.choice]}</b> – beobachte genau, ob sie stimmt!`, 3200);
+    } }, 'Jetzt im Versuch prüfen →'));
+  } else {
+    body.append(h('div', { class: 'row', style: 'margin-top:10px' },
+      h('button', { class: 'btn' + (hs.showAns ? ' on' : ''), onclick: () => { hs.showAns = !hs.showAns; renderPanel(); } }, hs.showAns ? 'Auflösung ausblenden' : 'Auflösung zeigen'),
+      h('button', { class: 'btn', onclick: () => { Object.assign(hs, { choice: null, revealed: false, showAns: false, prepared: false }); renderPanel(); need(); } }, '↺ Neue Hypothese')));
+    if (hs.showAns) body.append(note(`<b>${'ABCD'[correct]} ist richtig.</b> ${hs.why || hy.why || ''}`));
+    body.append(h('div', { class: 'kbd', style: 'margin-top:6px' }, '„Neue Hypothese“ nimmt die aktuelle Einstellung aus dem Versuch.'));
+  }
+}
+/* Kandidatenstrahlen (A, B, C) von einem Punkt aus zeichnen. dirs: Winkel (rad, im Uhrzeigersinn von „nach oben“) */
+function drawCandidates(c, x, y, dirs, len) {
+  const hs = HS();
+  dirs.forEach((a, i) => {
+    if (a == null) return;
+    const ex = x + Math.sin(a) * len, ey = y - Math.cos(a) * len;
+    const dim = hs.choice != null && hs.choice !== i;
+    c.save(); c.globalAlpha = dim ? 0.3 : 1; c.strokeStyle = CANDCOL[i]; c.lineWidth = px(hs.choice === i ? 4 : 3); c.setLineDash([px(12), px(8)]);
+    c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey); c.stroke(); c.restore();
+    c.save(); c.globalAlpha = dim ? 0.4 : 1;
+    textAt(c, 'ABC'[i], x + Math.sin(a) * (len + 18), y - Math.cos(a) * (len + 18), { size: 20, bold: true, color: CANDCOL[i], bg: 'rgba(10,16,27,.85)' });
+    c.restore();
+  });
+}
+
+/* ---------- kompakte Regler-Bausteine ---------- */
+function uiSelect(label, keys, val, onch, opt = {}) {
+  const sel = h('select', { onchange: () => { onch(sel.value); need(); } });
+  for (const k of keys) { const o = h('option', { value: k }, opt.labels ? opt.labels[k] : mLabel(k)); if (k === val) o.selected = true; sel.append(o); }
+  return label == null ? sel : h('div', { class: 'row' }, h('label', null, label), h('div', { class: 'ctl' }, sel));
+}
+function uiRange(label, min, max, step, val, onch, opt = {}) {
+  const inp = h('input', { type: 'range', min, max, step, value: val });
+  const out = opt.show ? h('span', { class: 'val' }, opt.show(val)) : null;
+  inp.oninput = () => { const v = +inp.value; onch(v); if (out) out.textContent = opt.show(v); need(); };
+  const kids = [inp, out];
+  if (opt.fine) {
+    kids.unshift(h('button', { class: 'fine', onclick: () => { inp.value = +inp.value - step; inp.oninput(); } }, '−'));
+    kids.push(h('button', { class: 'fine', onclick: () => { inp.value = +inp.value + step; inp.oninput(); } }, '+'));
+  }
+  const row = h('div', { class: 'row' }, h('label', null, label), h('div', { class: 'ctl' }, ...kids));
+  row._inp = inp;
+  return row;
+}
+function uiChips(options, val, onch) {
+  const box = h('div', { class: 'seg' });
+  for (const [k, lab] of options) box.append(h('button', { class: k === val ? 'on' : '', onclick: () => { onch(k); need(); } }, lab));
+  return box;
+}
+function uiRowChips(label, options, val, onch) { return h('div', { class: 'row' }, h('label', null, label), h('div', { class: 'ctl' }, uiChips(options, val, onch))); }
+function uiToggle(label, on, onch) { return h('button', { class: 'tog' + (on ? ' on' : ''), onclick: () => { onch(!on); renderPanel(); need(); } }, (on ? '✔ ' : '') + label); }
+function uiSpeeds(keys) {
+  const box = h('div', { class: 'speeds' });
+  for (const key of [...new Set(keys)]) {
+    const m = MEDIA[key];
+    box.append(h('div', { class: 'sp' }, h('span', { class: 'mediumchip' }, h('i', { style: `background:${m.chip}` }), m.name),
+      h('div', { class: 'speedbar' }, h('i', { style: `width:${100 / m.n}%` })),
+      S.teacher.numbers ? h('span', { class: 'kbd' }, fmt(300 / m.n, 0) + ' Tsd. km/s') : null));
+  }
+  const key = stKey(); let hsh = 0; for (const ch of key) hsh = (hsh * 31 + ch.charCodeAt(0)) % 997;
+  box.append(remind(SPEED_REMINDERS[hsh % SPEED_REMINDERS.length]));
+  return box;
+}
+const SPEED_REMINDERS = [
+  '<b>Erinnerung:</b> Je höher die optische Dichte, desto langsamer ist das Licht in dem Stoff.',
+  '<b>Denk dran:</b> Langer Balken heißt, das Licht ist dort schneller – die optische Dichte ist also kleiner.',
+  '<b>Erinnerung:</b> Kurzer Balken = Licht ist langsam = der Stoff ist optisch dichter.',
+  '<b>Denk dran:</b> Luft ist optisch dünn. Wasser, Glas und Diamant sind optisch dichter – dort ist Licht langsamer.',
+];
+function remind(html) { return h('div', { class: 'remind', html }); }
+function sec(title, ...kids) { return h('div', { class: 'sec' }, title ? h('h4', null, title) : null, ...kids); }
+function note(html) { return h('div', { class: 'note', html }); }
+function info(title, html) { return h('details', { class: 'info' }, h('summary', null, 'ℹ ' + title), h('div', { html })); }
+function btnRow(...b) { return h('div', { class: 'btns' }, ...b); }
+
+/* ---------- Modal ---------- */
+function openModal(build) { const box = $('#mbox'); box.innerHTML = ''; build(box); $('#modal').classList.add('show'); }
+function closeModal() { $('#modal').classList.remove('show'); }
+$('#modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
+
+/* ---------- Quiz ---------- */
+function openQuiz() {
+  const qs = ST.quiz; if (!qs || !qs.length) return;
+  const state = { i: 0, res: [] };
+  const show = box => {
+    box.innerHTML = '';
+    const prog = h('div', { class: 'qprog' });
+    qs.forEach((_, j) => prog.append(h('i', { class: j < state.i ? (state.res[j] ? 'ok' : 'bad') : j === state.i ? 'cur' : '' })));
+    if (state.i >= qs.length) {
+      const n = state.res.filter(Boolean).length;
+      box.append(h('h3', null, 'Geschafft!'), prog,
+        h('p', null, `Du hast ${n} von ${qs.length} Fragen richtig beantwortet.`),
+        h('p', { class: 'kbd' }, n === qs.length ? 'Super – du hast die Station verstanden!' : 'Schau dir die Fragen, bei denen du unsicher warst, noch einmal im Versuch an.'),
+        h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { state.i = 0; state.res = []; show(box); } }, 'Noch einmal'), h('button', { class: 'btn pri', onclick: closeModal }, 'Zurück zum Labor')));
+      return;
+    }
+    const q = qs[state.i];
+    box.append(h('h3', null, `Selbsttest · Frage ${state.i + 1} von ${qs.length}`), prog, h('p', { style: 'font-size:16px;margin:4px 0 6px', html: q.q }));
+    if (q.img) { const c = h('canvas', { class: 'qimg', width: 1040, height: q.imgH || 520 }); box.append(c); q.img(c.getContext('2d'), 1040, q.imgH || 520); }
+    const fb = h('div', { class: 'qfb', style: 'display:none' });
+    let answered = false;
+    q.opts.forEach((o, j) => {
+      const b = h('button', { class: 'qopt', html: o, onclick: () => {
+        if (answered) return; answered = true;
+        const ok = j === q.a; state.res[state.i] = ok;
+        b.classList.add(ok ? 'ok' : 'bad');
+        if (!ok) box.querySelectorAll('.qopt')[q.a].classList.add('ok');
+        fb.style.display = 'block'; fb.innerHTML = `<b style="color:${ok ? 'var(--ok)' : 'var(--accent)'}">${ok ? 'Richtig!' : 'Nicht ganz.'}</b> ${q.why || ''}`;
+        nx.disabled = false;
+      } });
+      box.append(b);
+    });
+    const nx = h('button', { class: 'btn pri', disabled: true, onclick: () => { state.i++; show(box); } }, state.i === qs.length - 1 ? 'Auswertung' : 'Nächste Frage');
+    box.append(fb, h('div', { class: 'row', style: 'justify-content:space-between' }, h('button', { class: 'btn', onclick: closeModal }, 'Quiz beenden'), nx));
+  };
+  openModal(show);
+}
+$('#btnQuiz').onclick = openQuiz;
+
+/* Mini-Szene für Quizbilder: Grenzfläche mit Kandidatenstrahlen */
+function quizScene(c, W, H, o) {
+  // o: {top, bot, a (Grad), from:'top'|'bot', cands:[Grad...] (Winkel im anderen Stoff, null = keiner), labels, reflect:boolean}
+  c.fillStyle = '#0a101b'; c.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2;
+  const mt = MEDIA[o.top], mb = MEDIA[o.bot];
+  if (mt.fill) { c.fillStyle = mt.fill; c.fillRect(0, 0, W, cy); }
+  if (mb.fill) { c.fillStyle = mb.fill; c.fillRect(0, cy, W, H - cy); }
+  c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, cy); c.lineTo(W, cy); c.stroke();
+  c.setLineDash([8, 7]); c.strokeStyle = 'rgba(255,200,90,.85)'; c.beginPath(); c.moveTo(cx, 10); c.lineTo(cx, H - 10); c.stroke(); c.setLineDash([]);
+  c.font = '600 26px system-ui'; c.fillStyle = '#e9eef6';
+  c.textAlign = 'left'; c.fillText(mt.name, 16, 34); c.fillText(mb.name, 16, H - 18);
+  const Lr = Math.min(W, H) * 0.46;
+  const up = (o.from || 'top') === 'top';
+  const a = o.a * DEG;
+  const sx = cx - Math.sin(a) * Lr, sy = up ? cy - Math.cos(a) * Lr : cy + Math.cos(a) * Lr;
+  const beam = (x1, y1, x2, y2, col, w, dash) => { c.save(); c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; if (dash) c.setLineDash(dash); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore(); };
+  beam(sx, sy, cx, cy, 'rgba(255,60,60,.35)', 12); beam(sx, sy, cx, cy, '#ff6a6a', 4);
+  const cols = ['#7cc4ff', '#4ade80', '#f472b6', '#fde68a'];
+  (o.cands || []).forEach((b, i) => {
+    if (b == null) return;
+    const bb = b * DEG; const ex = cx + Math.sin(bb) * Lr, ey = up ? cy + Math.cos(bb) * Lr : cy - Math.cos(bb) * Lr;
+    beam(cx, cy, ex, ey, cols[i], 4, [14, 9]);
+    c.font = '700 30px system-ui'; c.fillStyle = cols[i]; c.textAlign = 'center';
+    c.fillText(o.labels ? o.labels[i] : 'ABCD'[i], cx + Math.sin(bb) * (Lr + 26), (up ? cy + Math.cos(bb) * (Lr + 26) : cy - Math.cos(bb) * (Lr + 26)) + 10);
+  });
+  if (o.reflect) {
+    const ex = cx + Math.sin(a) * Lr, ey = up ? cy - Math.cos(a) * Lr : cy + Math.cos(a) * Lr;
+    beam(cx, cy, ex, ey, '#fde68a', 4, [14, 9]);
+    c.font = '700 30px system-ui'; c.fillStyle = '#fde68a'; c.fillText(o.reflectLabel || 'D', ex + 24, ey);
+  }
+}
+
+/* ---------- Lehrkraft-Menü ---------- */
+let logoTaps = [];
+$('#logo').addEventListener('click', () => {
+  const t = Date.now(); logoTaps = logoTaps.filter(x => t - x < 1500); logoTaps.push(t);
+  if (logoTaps.length >= 3) { logoTaps = []; openTeacher(); }
+});
+window.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && (e.key === 'L' || e.key === 'l')) { e.preventDefault(); openTeacher(); } });
+function openTeacher() {
+  openModal(box => {
+    const tog = (k, lab) => { const cb = h('input', { type: 'checkbox' }); cb.checked = S.teacher[k]; cb.onchange = () => { S.teacher[k] = cb.checked; save(); renderPanel(); need(); }; return h('label', { style: 'display:flex;gap:10px;align-items:center;margin:8px 0' }, cb, lab); };
+    box.append(h('h3', null, 'Lehrkraft-Einstellungen'),
+      h('p', { class: 'kbd' }, 'Öffnen: dreimal schnell auf das Logo tippen (oder Strg + Umschalt + L).'),
+      tog('exact', 'Genaue Zahlenwerte (Abstände, Brennweiten, Winkel) im Bild anzeigen'),
+      h('hr', { style: 'border-color:#2a3b52' }),
+      h('div', { class: 'row' },
+        h('button', { class: 'btn', onclick: () => { S.data = {}; S.hypo = {}; save(); closeModal(); enterView(); toast('Häkchen und Hypothesen wurden zurückgesetzt.'); } }, 'Alles zurücksetzen'),
+        h('button', { class: 'btn pri', onclick: closeModal }, 'Schließen')));
+  });
+}
+
+/* ---------- Eingabe & Zeichenschleife ---------- */
+let drag = null;
+function evPos(e) { const r = cv.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; }
+cv.addEventListener('pointerdown', e => {
+  const p = evPos(e);
+  if (S.lens.on && Math.hypot(p.sx - S.lens.sx, p.sy - S.lens.sy) < S.lens.r) { drag = { lens: true, dx: S.lens.sx - p.sx, dy: S.lens.sy - p.sy }; cv.setPointerCapture(e.pointerId); return; }
+  const w = toWorld(p.sx, p.sy);
+  if (hypoHidden() && !ST.hypoInteractive) { toast('Wähle zuerst rechts deine Vermutung – dann geht es im Reiter <b>Versuch</b> weiter.'); return; }
+  if (ST.pointerDown && ST.pointerDown(w, e)) { drag = { st: true }; cv.setPointerCapture(e.pointerId); need(); }
+});
+cv.addEventListener('pointermove', e => {
+  const p = evPos(e);
+  if (drag && drag.lens) { S.lens.sx = clamp(p.sx + drag.dx, 0, VIEW.cw); S.lens.sy = clamp(p.sy + drag.dy, 0, VIEW.ch); need(); return; }
+  const w = toWorld(p.sx, p.sy);
+  if (drag && drag.st && ST.pointerMove) { ST.pointerMove(w, e); need(); }
+  else if (ST.hover) { cv.style.cursor = ST.hover(w) ? 'grab' : 'default'; }
+});
+const endDrag = e => { if (drag && drag.st && ST.pointerUp) ST.pointerUp(); drag = null; need(); };
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+
+function placeTaskcard() {
+  const card = $('#taskcard'), st = $('#stage').getBoundingClientRect(), sb = $('#subtabs').getBoundingClientRect();
+  card.style.top = '8px';
+  const tc = card.getBoundingClientRect();
+  if (sb.width && sb.right + 8 > tc.left) card.style.top = (sb.bottom - st.top + 6) + 'px';
+}
+function resize() {
+  placeTaskcard();
+  const r = $('#stage').getBoundingClientRect();
+  VIEW.dpr = window.devicePixelRatio || 1; VIEW.cw = r.width; VIEW.ch = r.height;
+  cv.width = Math.round(r.width * VIEW.dpr); cv.height = Math.round(r.height * VIEW.dpr);
+  if (!ST) return;
+  const wv = ST.world ? ST.world() : { w: 1000, h: 750 };
+  const padT = ST.subtabs ? 46 : 8, padB = ST.reserveB ? ST.reserveB() : 52;
+  const avW = r.width - 16, avH = r.height - padT - padB;
+  VIEW.scale = Math.min(avW / wv.w, avH / wv.h);
+  VIEW.ox = (r.width - wv.w * VIEW.scale) / 2 + (wv.x0 ? -wv.x0 * VIEW.scale : 0);
+  VIEW.oy = padT + (avH - wv.h * VIEW.scale) / 2 + (wv.y0 ? -wv.y0 * VIEW.scale : 0);
+  if (S.lens.sx == null) { S.lens.sx = r.width * 0.7; S.lens.sy = r.height * 0.3; }
+  need();
+}
+window.addEventListener('resize', resize);
+
+let lastT = performance.now();
+function frame(t) {
+  const dt = Math.min(0.05, (t - lastT) / 1000); lastT = t;
+  const anim = ST && ST.animating && ST.animating();
+  if (anim && ST.tick) ST.tick(dt);
+  if ((dirty || anim) && ST) {
+    dirty = false;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    setWorldTransform(ctx);
+    ST.draw(ctx, {});
+    if (S.lens.on) drawLens();
+  }
+  requestAnimationFrame(frame);
+}
+function drawLens() {
+  const L = S.lens; const dpr = VIEW.dpr;
+  const sv = { ...VIEW };
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.beginPath(); ctx.arc(L.sx, L.sy, L.r, 0, Math.PI * 2); ctx.clip();
+  ctx.fillStyle = '#0a101b'; ctx.fillRect(L.sx - L.r, L.sy - L.r, 2 * L.r, 2 * L.r);
+  const w = toWorld(L.sx, L.sy);
+  VIEW.scale = sv.scale * L.z; VIEW.ox = L.sx - w.x * VIEW.scale; VIEW.oy = L.sy - w.y * VIEW.scale;
+  setWorldTransform(ctx);
+  ST.draw(ctx, { lens: true });
+  Object.assign(VIEW, sv);
+  ctx.restore();
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.strokeStyle = '#ffb547'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(L.sx, L.sy, L.r, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,181,71,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L.sx - 8, L.sy); ctx.lineTo(L.sx + 8, L.sy); ctx.moveTo(L.sx, L.sy - 8); ctx.lineTo(L.sx, L.sy + 8); ctx.stroke();
+  ctx.fillStyle = '#ffb547'; ctx.font = '600 12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Zoom ×' + L.z + ' – ziehen zum Verschieben', L.sx, L.sy + L.r + 16);
+  ctx.restore();
+}
+/* =====================================================================
+   Optik-Helfer: dünne Linsen (paraxial), Zeichnen, Augenansicht
+   ===================================================================== */
+const COL = {
+  bundle: [255, 196, 80], bundle2: [110, 200, 255],
+  par: [255, 80, 80], mid: [80, 220, 110], foc: [90, 150, 255],
+};
+/* Koordinatenumrechnung je Szene: X,Y in cm (Y nach oben), Welt in Einheiten */
+function cmFrame(X0, AY, s, sy = s) { return { wx: X => X0 + X * s, wy: Y => AY - Y * sy, s, sy, X0, AY, cm: w => (w - X0) / s, cmY: w => (AY - w) / sy }; }
+
+/* Strahl durch dünne Linsen verfolgen. lenses: [{X, f, H}] */
+function paraxTrace(X0, Y0, m, lenses, Xend) {
+  let X = X0, Y = Y0; const pts = [[X, Y]];
+  for (const L of lenses) {
+    if (L.X <= X + 1e-9) continue;
+    if (L.X >= Xend) break;
+    const y = Y + m * (L.X - X);
+    pts.push([L.X, y]);
+    if (Math.abs(y) > L.H) return { pts, blocked: true, X: L.X, Y: y, m };
+    X = L.X; Y = y; m = m - y / L.f;
+  }
+  pts.push([Xend, Y + m * (Xend - X)]);
+  return { pts, blocked: false, X, Y, m };
+}
+function raySegs(F, pts, I = 0.8) {
+  const segs = [];
+  for (let i = 1; i < pts.length; i++) segs.push({ x1: F.wx(pts[i - 1][0]), y1: F.wy(pts[i - 1][1]), x2: F.wx(pts[i][0]), y2: F.wy(pts[i][1]), I });
+  return segs;
+}
+function drawRay(c, F, pts, col, I = 0.8, w = 2) { drawSegs(c, raySegs(F, pts, I), col, { w }); }
+function dashedCm(c, F, X1, Y1, X2, Y2, col = 'rgba(255,255,255,.45)', w = 1.3) { dashedLine(c, F.wx(X1), F.wy(Y1), F.wx(X2), F.wy(Y2), col, w, [5, 5]); }
+
+/* Linse (bikonvex), Dicke aus Wölbung */
+function drawLensShape(c, F, X, f, H, label, opt = {}) {
+  const x = F.wx(X), y0 = F.wy(H), y1 = F.wy(-H), hh = H * F.sy;
+  const t = clamp(hh * hh / (Math.abs(f) * F.s * (F.sy / F.s)), 6, 70) / 2;
+  c.save();
+  c.beginPath(); c.moveTo(x, y0); c.quadraticCurveTo(x + t * 2, F.AY, x, y1); c.quadraticCurveTo(x - t * 2, F.AY, x, y0); c.closePath();
+  c.fillStyle = 'rgba(60,215,190,0.22)'; c.fill(); c.strokeStyle = 'rgba(140,240,220,.9)'; c.lineWidth = px(1.6); c.stroke();
+  c.strokeStyle = 'rgba(140,240,220,.35)'; c.setLineDash([px(3), px(4)]); c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke();
+  c.restore();
+  if (label) textAt(c, label, x, y0 - 16, { size: 14, bold: true, color: '#8ff0dc' });
+  if (opt.sub) textAt(c, opt.sub, x, y1 + 18, { size: 12, color: '#97a7bd' });
+}
+function drawAxisLine(c, F, X1, X2) {
+  c.save(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = px(1); c.setLineDash([px(10), px(4), px(2), px(4)]);
+  c.beginPath(); c.moveTo(F.wx(X1), F.AY); c.lineTo(F.wx(X2), F.AY); c.stroke(); c.restore();
+}
+function drawFocus(c, F, X, label, col = '#ffb547') {
+  const x = F.wx(X);
+  c.fillStyle = col; c.beginPath(); c.arc(x, F.AY, 5, 0, 7); c.fill();
+  textAt(c, label, x + 9, F.AY - 13, { size: 13, bold: true, color: col, align: 'left' });
+}
+/* Gegenstands-/Bildpfeil: Höhe Y in cm (negativ = nach unten) */
+function drawArrowCm(c, F, X, Y, opt = {}) {
+  const x = F.wx(X), y0 = F.AY, y1 = F.wy(Y);
+  const col = opt.color || '#ffffff';
+  c.save(); c.strokeStyle = col; c.fillStyle = col; c.lineWidth = px(opt.w || 4); c.lineCap = 'round';
+  if (opt.dashed) c.setLineDash([px(6), px(5)]);
+  if (opt.alpha != null) c.globalAlpha = opt.alpha;
+  c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); c.setLineDash([]);
+  const d = Math.sign(y1 - y0) || -1, a = 11;
+  c.beginPath(); c.moveTo(x, y1); c.lineTo(x - a * 0.7, y1 - d * a * 1.3); c.lineTo(x + a * 0.7, y1 - d * a * 1.3); c.closePath(); c.fill();
+  c.restore();
+  if (opt.label) textAt(c, opt.label, x + (opt.lx || 0), y1 + (Y >= 0 ? -16 : 18) + (opt.ly || 0), { size: 13, bold: true, color: col, bg: 'rgba(10,16,27,.75)' });
+}
+/* Lineal entlang der Achse: cm-Teilung ab Linsenmitte */
+function drawRuler(c, F, Xc, Xmin, Xmax, yOff = 0) {
+  const y = F.AY + yOff;
+  c.save(); c.strokeStyle = 'rgba(255,255,255,.55)'; c.fillStyle = 'rgba(255,255,255,.75)'; c.lineWidth = px(1);
+  c.font = `${px(10.5)}px system-ui`; c.textAlign = 'center';
+  for (let k = Math.ceil(Xmin - Xc); k <= Xmax - Xc; k++) {
+    const x = F.wx(Xc + k); const L = k % 5 === 0 ? 9 : 4.5;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + L); c.stroke();
+    if (k % 5 === 0 && k !== 0) c.fillText(String(Math.abs(k)), x, y + 21);
+  }
+  c.restore();
+}
+/* Auge mit Blick nach links */
+function drawEyeLeft(c, x, y, s = 1) {
+  c.save(); c.translate(x, y); c.scale(s, s);
+  c.fillStyle = '#f5f1e8'; c.beginPath(); c.arc(16, 0, 18, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#c9b48a'; c.lineWidth = 2; c.stroke();
+  c.fillStyle = '#3b7dd8'; c.beginPath(); c.ellipse(1, 0, 4, 9, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#0b1220'; c.beginPath(); c.ellipse(-1, 0, 2, 4.5, 0, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+/* ---------- Augenansicht (Bildschirmkoordinaten) ---------- */
+function drawThing(c, kind, hpx, col) {
+  c.fillStyle = col; c.strokeStyle = col;
+  if (kind === 'F') {
+    const w = hpx * 0.17;
+    c.fillRect(-hpx * 0.3, -hpx / 2, w, hpx);
+    c.fillRect(-hpx * 0.3, -hpx / 2, hpx * 0.62, w);
+    c.fillRect(-hpx * 0.3, -hpx * 0.06, hpx * 0.46, w);
+  } else if (kind === 'zelle') {
+    c.save(); c.lineWidth = Math.max(1, hpx * 0.05);
+    c.fillStyle = 'rgba(150,230,140,.35)'; c.beginPath(); c.ellipse(0, 0, hpx * 0.68, hpx * 0.5, 0, 0, 7); c.fill(); c.strokeStyle = '#a8f0a0'; c.stroke();
+    c.fillStyle = '#7a5bd6'; c.beginPath(); c.arc(hpx * 0.25, -hpx * 0.17, hpx * 0.17, 0, 7); c.fill();
+    c.fillStyle = '#d8f5b0'; for (const [a, b] of [[-0.35, 0.15], [-0.15, 0.3], [-0.42, -0.12], [0.1, 0.22]]) { c.beginPath(); c.arc(a * hpx, b * hpx, hpx * 0.045, 0, 7); c.fill(); }
+    c.restore();
+  } else if (kind === 'turm') {
+    c.fillRect(-hpx * 0.11, -hpx * 0.18, hpx * 0.22, hpx * 0.68);
+    c.beginPath(); c.moveTo(-hpx * 0.16, -hpx * 0.18); c.lineTo(0, -hpx * 0.5); c.lineTo(hpx * 0.16, -hpx * 0.18); c.closePath(); c.fill();
+    c.fillRect(-hpx * 0.01, -hpx * 0.5, Math.max(1, hpx * 0.03), -hpx * 0.0);
+    c.beginPath(); c.moveTo(0, -hpx * 0.5); c.lineTo(hpx * 0.2, -hpx * 0.44); c.lineTo(0, -hpx * 0.38); c.closePath(); c.fillStyle = '#ff6a6a'; c.fill();
+    c.fillStyle = '#0b1220'; c.fillRect(-hpx * 0.04, hpx * 0.3, hpx * 0.08, hpx * 0.2);
+  }
+}
+/* cfg: {title, cells:[{label, hpx, inv, blur, kind, missing, note}], foot:[text lines]} */
+function eyeViewBox(c, cfg) {
+  const dpr = VIEW.dpr;
+  const W = Math.min(440, VIEW.cw * 0.6), CH = EYE_CH, H = CH + 58 + (cfg.foot ? cfg.foot.length * 18 + 4 : 0);
+  const x0 = VIEW.cw - W - 10, y0 = VIEW.ch - H - 10;
+  c.save(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = 'rgba(12,20,33,.94)'; c.strokeStyle = '#2a3b52'; c.lineWidth = 1;
+  roundRect(c, x0, y0, W, H, 12); c.fill(); c.stroke();
+  c.fillStyle = '#e9eef6'; c.font = '600 13px system-ui'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillText('👁 ' + (cfg.title || 'So sieht es das Auge'), x0 + 12, y0 + 20);
+  const n = cfg.cells.length, cw = (W - 24 - (n - 1) * 8) / n;
+  cfg.cells.forEach((cell, i) => {
+    const cx0 = x0 + 12 + i * (cw + 8), cy0 = y0 + 30;
+    c.save();
+    roundRect(c, cx0, cy0, cw, CH, 8); c.fillStyle = cell.bg || '#e9eef2'; c.fill(); c.clip();
+    if (cell.patch) {
+      const g = c.createRadialGradient(cx0 + cw / 2, cy0 + CH / 2, 4, cx0 + cw / 2, cy0 + CH / 2, Math.min(cw, CH) * 0.55);
+      g.addColorStop(0, 'rgba(255,190,90,.55)'); g.addColorStop(1, 'rgba(255,190,90,0)');
+      c.fillStyle = g; c.fillRect(cx0, cy0, cw, CH);
+    } else if (cell.missing) {
+      c.fillStyle = '#5b6472'; c.font = '12px system-ui'; c.textAlign = 'center'; c.fillText(cell.missing, cx0 + cw / 2, cy0 + CH / 2);
+    } else {
+      const hpx = Math.max(1.5, cell.hpx); const b = Math.min(14, cell.blur || 0);
+      const N = b > 0.6 ? 14 : 1;
+      c.translate(cx0 + cw / 2, cy0 + CH / 2); if (cell.inv) c.rotate(Math.PI);
+      for (let k = 0; k < N; k++) {
+        c.save(); c.globalAlpha = N > 1 ? 0.13 : 1;
+        if (N > 1) { const a = k / N * Math.PI * 2, r = b * (k % 2 ? 1 : 0.55); c.translate(Math.cos(a) * r, Math.sin(a) * r); }
+        drawThing(c, cell.kind, hpx, cell.col || '#1a2b44');
+        c.restore();
+      }
+    }
+    c.restore();
+    c.fillStyle = '#cfe0f5'; c.font = '600 12px system-ui'; c.textAlign = 'center';
+    c.fillText(cell.label, cx0 + cw / 2, cy0 + CH + 16);
+  });
+  if (cfg.foot) cfg.foot.forEach((t, i) => { c.fillStyle = t.col || '#ffb547'; c.font = '600 13px system-ui'; c.textAlign = 'left'; c.fillText(t.text || t, x0 + 12, y0 + CH + 70 + i * 18); });
+  c.restore();
+}
+/* Schärfe: Vergenz (1/cm) der Strahlen am Auge; 0 = parallel, >0 divergent (Bild vor dem Auge) */
+function blurFromVergence(V, k = 260) {
+  const NEAR = 1 / 25;
+  if (V < 0) return Math.min(14, -V * k * 3 + 1.5);
+  if (V > NEAR) return Math.min(14, (V - NEAR) * k);
+  return 0;
+}
+function infoLines(c, lines) { // Zahlenwerte für die Lehrkraft (Welt-Koordinaten oben links)
+  lines.forEach((t, i) => textAt(c, t, 16, 58 + i * 22, { align: 'left', size: 13, color: '#ffb547', bg: 'rgba(10,16,27,.8)' }));
+}
+
+/* ---------- Darstellung: Bündel als Fläche, Beschriftungsleiste ---------- */
+const EYE_CH = 118;
+const RESERVE = () => EYE_CH + 58 + 2 * 18 + 4 + 22;   // Platz unten für das Augen-Fenster
+const OPT = { fill: true };
+/* traces: Ergebnisse von paraxTrace, von einer Bündelkante zur anderen sortiert */
+function drawBundle(c, F, traces, col, opt = {}) {
+  const ok = traces.filter(t => !t.blocked);
+  if (!ok.length) return;
+  const rgb = col.join(',');
+  if (OPT.fill && ok.length >= 2) {
+    const a = ok[0].pts, b = ok.at(-1).pts;
+    if (a.length === b.length) {
+      // Fläche Abschnitt für Abschnitt (zwischen zwei Linsen), damit sie bei Überkreuzungen korrekt bleibt
+      c.save(); c.fillStyle = `rgba(${rgb},${opt.alpha ?? 0.2})`;
+      for (let i = 1; i < a.length; i++) {
+        c.beginPath();
+        c.moveTo(F.wx(a[i - 1][0]), F.wy(a[i - 1][1])); c.lineTo(F.wx(a[i][0]), F.wy(a[i][1]));
+        c.lineTo(F.wx(b[i][0]), F.wy(b[i][1])); c.lineTo(F.wx(b[i - 1][0]), F.wy(b[i - 1][1])); c.closePath(); c.fill();
+      }
+      c.restore();
+    }
+    drawRay(c, F, ok[0].pts, col, 0.75, 1.5);
+    drawRay(c, F, ok.at(-1).pts, col, 0.75, 1.5);
+    drawRay(c, F, ok[Math.floor(ok.length / 2)].pts, col, 0.95, 2.2);
+  } else {
+    for (const t of ok) drawRay(c, F, t.pts, col, 0.7, 1.6);
+  }
+}
+/* Beschriftungen in einer Leiste unterhalb der Zeichnung, mit gestrichelten Verbindungslinien */
+function labelLane(c, items, yLane, Wmax = 1000) {
+  const k = 7.4 / VIEW.scale; // Breite eines Zeichens in Welteinheiten (Schrift ist bildschirmfest)
+  const it = items.filter(Boolean).map(q => ({ ...q, w: Math.max(q.text.length, (q.sub || '').length * 0.85) * k + 16 / VIEW.scale })).sort((a, b) => a.x - b.x);
+  let lastR = -Infinity;
+  for (const q of it) { q.lx = Math.max(q.x, lastR + q.w / 2 + 6 / VIEW.scale, q.w / 2 + 4); lastR = q.lx + q.w / 2; }
+  let over = lastR - (Wmax - 4);
+  for (let i = it.length - 1; i >= 0 && over > 0; i--) { const q = it[i]; q.lx -= over; const nx = i > 0 ? it[i - 1] : null; if (nx) { const gap = (q.lx - q.w / 2) - (nx.lx + nx.w / 2) - 6 / VIEW.scale; over = gap < 0 ? -gap : 0; } else over = 0; }
+  for (const q of it) {
+    c.save(); c.strokeStyle = q.col || '#97a7bd'; c.globalAlpha = .5; c.lineWidth = px(1); c.setLineDash([px(3), px(4)]);
+    c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x, yLane - px(26)); c.lineTo(q.lx, yLane - px(12)); c.stroke(); c.restore();
+    textAt(c, q.text, q.lx, yLane, { size: 13, bold: true, color: q.col || '#cfe0f5', bg: 'rgba(10,16,27,.9)' });
+    if (q.sub) textAt(c, q.sub, q.lx, yLane + px(17), { size: 11.5, color: '#97a7bd' });
+  }
+}
+function focusDot(c, F, X, col = '#ffb547') { c.fillStyle = col; c.beginPath(); c.arc(F.wx(X), F.AY, 5, 0, 7); c.fill(); }
+function uiFill() { return uiToggle('Bündel als Fläche', OPT.fill, v => OPT.fill = v); }
+/* =====================================================================
+   Station 1 – Sammellinse: Wie entsteht ein Bild?
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 590;
+  const F = cmFrame(520, 300, 16);
+  const st = {
+    id: 'o1', num: 1, short: 'Sammellinse', title: 'Sammellinse – Wie entsteht ein Bild?',
+    f: 8, g: 20, G: 3, Hap: 5, bundle: true, special: false, screen: true, sX: 14, props: false, drag: null,
+    world: () => ({ w: W, h: H }),
+    lensHome: () => ({ x: F.wx(st.sX), y: F.AY }),
+    reserveB: RESERVE,
+  };
+  const imgB = () => Math.abs(st.g - st.f) < 1e-6 ? Infinity : st.g * st.f / (st.g - st.f);
+  const lenses = () => [{ X: 0, f: st.f, H: st.Hap }];
+  const Xend = () => st.screen ? st.sX : (W - F.X0) / F.s;
+  function bundleRays() {
+    const out = [];
+    for (let k = 0; k <= 8; k++) {
+      const y = -st.Hap * 0.92 + k * (1.84 * st.Hap / 8);
+      out.push(paraxTrace(-st.g, st.G, (y - st.G) / st.g, lenses(), Xend()));
+    }
+    return out;
+  }
+  st.draw = function (c, o) {
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    drawAxisLine(c, F, -33, 31);
+    drawRuler(c, F, 0, -32, 30, 4);
+    textAt(c, 'Abstand zur Linse in cm', F.wx(-31), F.AY + 44, { align: 'left', size: 11, color: '#97a7bd' });
+    drawLensShape(c, F, 0, st.f, st.Hap, 'Sammellinse');
+    drawFocus(c, F, -st.f, 'F'); drawFocus(c, F, st.f, "F'");
+    const b = imgB(), B = isFinite(b) ? -st.G * b / st.g : 0;
+    // Lichtbündel
+    const rays = bundleRays();
+    if (st.bundle) {
+      drawBundle(c, F, OPT.fill ? [rays[0], rays[4], rays[8]] : rays, COL.bundle);
+      if (b < 0) for (const r of [rays[0], rays[4], rays[8]]) if (!r.blocked) dashedCm(c, F, 0, r.pts[1][1], b, B, 'rgba(255,196,80,.5)');
+    }
+    // besondere Strahlen
+    if (st.special) {
+      const sp = [[0, COL.par], [-st.G / st.g, COL.mid]];
+      if (Math.abs(st.g - st.f) > 0.05) sp.push([st.G / (st.f - st.g), COL.foc]);
+      for (const [m, col] of sp) {
+        const r = paraxTrace(-st.g, st.G, m, [{ X: 0, f: st.f, H: 99 }], Xend());
+        drawRay(c, F, r.pts, col, 0.9, 2.2);
+        if (b < 0) dashedCm(c, F, 0, r.pts[1][1], b, B, `rgba(${col.join(',')},.6)`);
+      }
+      if (st.g < st.f && Math.abs(st.g - st.f) > 0.05) dashedCm(c, F, -st.f, 0, -st.g, st.G, 'rgba(90,150,255,.6)');
+    }
+    // Gegenstand und Bild
+    drawArrowCm(c, F, -st.g, st.G, { color: '#ffffff', label: 'Gegenstand' });
+    if (b > 0 && b < 31) drawArrowCm(c, F, b, B, { color: '#ffb547', label: 'Bild', lx: st.screen && Math.abs(st.sX - b) < 2.5 ? 34 : 0, alpha: st.bundle || st.special ? 1 : 0.85 });
+    else if (b < 0 && b > -33) drawArrowCm(c, F, b, B, { color: '#ffb547', dashed: true, label: 'virtuelles Bild', alpha: .8 });
+    // Schirm
+    if (st.screen) {
+      const x = F.wx(st.sX);
+      c.fillStyle = 'rgba(235,240,245,.85)'; c.fillRect(x - 3, F.wy(7), 6, 14 * F.s);
+      const ys = rays.filter(r => !r.blocked).map(r => r.pts.at(-1)[1]);
+      if (ys.length) {
+        const lo = Math.min(...ys), hi = Math.max(...ys);
+        c.fillStyle = 'rgba(255,196,80,.55)'; c.fillRect(x - 5, F.wy(Math.min(7, hi)), 10, Math.max(2, (Math.min(7, hi) - Math.max(-7, lo)) * F.s));
+      }
+      if (!o.lens) textAt(c, '↔ Schirm', x, F.wy(7) - 14, { size: 13, color: '#e9eef6' });
+    }
+    if (!o.lens) {
+      if (!st._moved) textAt(c, '↔ Gegenstand ziehen', F.wx(-st.g), F.AY + 64, { size: 13, color: '#ffb547' });
+      if (!isFinite(b)) textAt(c, 'Gegenstand im Brennpunkt: Die Strahlen laufen parallel – es entsteht kein Bild.', W / 2, 60, { size: 14, color: '#ffb547', bg: 'rgba(10,16,27,.85)' });
+      if (st.props) {
+        let t;
+        if (!isFinite(b)) t = 'Kein Bild (Strahlen parallel)';
+        else if (b > 0) t = `Das Bild ist: ${Math.abs(B) > st.G * 1.02 ? 'vergrößert' : Math.abs(B) < st.G * 0.98 ? 'verkleinert' : 'gleich groß'}, umgekehrt, reell`;
+        else t = 'Das Bild ist: vergrößert, aufrecht, virtuell (nur durch die Linse zu sehen)';
+        textAt(c, t, 16, 26, { align: 'left', size: 14, bold: true, color: '#8ff0dc', bg: 'rgba(10,16,27,.85)' });
+      }
+      if (S.teacher.exact) infoLines(c, [`f = ${fmt(st.f, 1)} cm   g = ${fmt(st.g, 1)} cm   b = ${isFinite(b) ? fmt(b, 1) + ' cm' : '∞'}`, `G = ${fmt(st.G, 1)} cm   B = ${isFinite(b) ? fmt(Math.abs(B), 1) + ' cm' : '–'}`]);
+    }
+    c.restore();
+    if (!o.lens && st.screen) {
+      const ys = rays.filter(r => !r.blocked).map(r => r.pts.at(-1)[1]);
+      const spread = ys.length ? Math.max(...ys) - Math.min(...ys) : 99;
+      const yc = -st.G * st.sX / st.g; // Mittelpunktstrahl auf dem Schirm
+      const sharp = b > 0 && spread < 0.35;
+      const foot = [];
+      if (b <= 0 || !isFinite(b)) foot.push({ text: 'Kein Bild auf dem Schirm – nur ein Lichtfleck.', col: '#ff8a8a' });
+      else if (sharp) foot.push({ text: '✓ Scharfes Bild', col: '#4ade80' });
+      else foot.push({ text: 'Unscharf – verschiebe den Schirm.', col: '#ffb547' });
+      eyeViewBox(c, {
+        title: 'Auf dem Schirm', cells: [{
+          label: 'Schirmbild', kind: 'F', hpx: Math.min(140, Math.abs(yc) * 16), inv: yc < 0,
+          blur: Math.min(14, spread * 4), patch: b <= 0 || !isFinite(b), col: '#c26a00', bg: '#f4f1ea',
+        }], foot,
+      });
+    }
+  };
+  st.hover = w => Math.abs(w.x - F.wx(-st.g)) < 22 || (st.screen && Math.abs(w.x - F.wx(st.sX)) < 22);
+  st.pointerDown = w => {
+    if (st.screen && Math.abs(w.x - F.wx(st.sX)) < 24 && Math.abs(w.y - F.AY) < 140) { st.drag = 'screen'; return true; }
+    if (Math.abs(w.x - F.wx(-st.g)) < 26 && w.y > F.wy(Math.max(st.G, 0) + 1.5) && w.y < F.AY + 30) { st.drag = 'obj'; st._moved = true; return true; }
+    return false;
+  };
+  st.pointerMove = w => {
+    const X = F.cm(w.x);
+    if (st.drag === 'obj') { st.g = clamp(Math.round(-X * 2) / 2, 1.5, 31); if (sl.g) sl.g._inp.value = st.g, sl.g.querySelector('.val').textContent = fmt(st.g, 1) + ' cm'; }
+    if (st.drag === 'screen') st.sX = clamp(Math.round(X * 2) / 2, 1, 30);
+  };
+  st.pointerUp = () => { st.drag = null; };
+  const sl = {};
+  st.buildControls = function (b) {
+    b.append(sec('Linse',
+      uiRange('Brennweite f', 4, 14, 0.5, st.f, v => { st.f = v; }, { show: v => fmt(v, 1) + ' cm', fine: true }),
+      remind('<b>Erinnerung:</b> Stark gewölbte Linse = kurze Brennweite = das Licht wird stark gebrochen.')));
+    b.append(sec('Gegenstand',
+      sl.g = uiRange('Gegenstands­weite g', 1.5, 31, 0.5, st.g, v => { st.g = v; st._moved = true; }, { show: v => fmt(v, 1) + ' cm', fine: true }),
+      uiRange('Größe', 1, 4, 0.5, st.G, v => { st.G = v; }, { show: v => fmt(v, 1) + ' cm' })));
+    b.append(sec('Anzeigen', h('div', { class: 'btns' },
+      uiToggle('Lichtbündel', st.bundle, v => st.bundle = v), uiFill(),
+      uiToggle('Besondere Strahlen', st.special, v => st.special = v),
+      uiToggle('Schirm', st.screen, v => st.screen = v),
+      uiToggle('Bildeigenschaften', st.props, v => st.props = v))));
+    b.append(remind('<b>Begriffe:</b> <b>Brennpunkt F</b> – hier treffen sich Strahlen, die parallel zur Achse auf die Linse fallen. <b>Reelles Bild</b> – die Strahlen treffen sich wirklich, man kann es auf einem Schirm auffangen. <b>Virtuelles Bild</b> – die Strahlen scheinen nur von dort zu kommen.'));
+    b.append(info('Die drei besonderen Strahlen', '<span style="color:#ff6a6a">■</span> <b>Parallelstrahl</b> – läuft parallel zur Achse und geht danach durch F\'.<br><span style="color:#5ee08a">■</span> <b>Mittelpunktstrahl</b> – geht ungeknickt durch die Mitte der Linse.<br><span style="color:#6f9cff">■</span> <b>Brennpunktstrahl</b> – geht durch F und läuft danach parallel zur Achse.<br><br>Wo sich die drei Strahlen hinter der Linse treffen, entsteht der Bildpunkt. Alle anderen Strahlen des Lichtbündels treffen sich dort auch.'));
+    b.append(info('Vereinfachung', 'Wir zeichnen den Knick des Lichts in der <b>Mitte der Linse</b>. In Wirklichkeit wird das Licht an beiden Oberflächen gebrochen – so wie in der Station Lichtbrechung.'));
+  };
+  st.tools = () => [lensTool()];
+  st.tipsFor = () => [
+    'Ziehe den <b>Gegenstand</b> (weißer Pfeil) näher an die Linse heran oder weiter weg.',
+    'Ziehe den <b>Schirm</b>, bis das Bild scharf ist: Dann trifft sich das gelbe Lichtbündel in einem Punkt.',
+    'Schiebe den Gegenstand näher als F an die Linse. Was passiert auf dem Schirm?',
+    'Schalte die <b>besonderen Strahlen</b> ein. Sie zeigen, wo das Bild entsteht.',
+    'Verändere die <b>Brennweite</b>: Wie sieht die Linse dann aus?',
+    'Die Zahlen am Lineal geben den Abstand zur Linse in cm an.',
+  ];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 2 – Lupe: a) Sehwinkel  b) Lupe
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 560;
+  const st = {
+    id: 'o2', num: 2, short: 'Lupe', title: 'Lupe – näher heran, größer sehen',
+    subtabs: [{ id: 'seh', label: 'Sehwinkel' }, { id: 'lupe', label: 'Lupe' }], sub: 'seh',
+    world: () => ({ w: W, h: H }),
+    lensHome: () => st.sub === 'seh' ? { x: 880, y: 300 } : { x: 600, y: 300 },
+    reserveB: RESERVE,
+  };
+  /* ---------- a) Sehwinkel ---------- */
+  const se = { d: 50, G: 4 };
+  const FS = cmFrame(905, 300, 8);
+  function drawSeh(c, o) {
+    drawAxisLine(c, FS, -112, 2);
+    drawRuler(c, FS, 0, -110, 0, 4);
+    textAt(c, 'Abstand zum Auge in cm', FS.wx(-110), FS.AY + 44, { align: 'left', size: 11, color: '#97a7bd' });
+    // Nahpunkt
+    dashedLine(c, FS.wx(-25), FS.AY - 150, FS.wx(-25), FS.AY + 60, 'rgba(255,138,138,.7)', 1.4, [6, 5]);
+    if (!o.lens) textAt(c, 'Nahpunkt ≈ 25 cm', FS.wx(-25), FS.AY - 160, { size: 12, color: '#ff8a8a' });
+    // Sehwinkel-Keil
+    const ex = FS.wx(0), tipx = FS.wx(-se.d), tipy = FS.wy(se.G);
+    c.save(); c.fillStyle = 'rgba(255,196,80,.16)'; c.beginPath(); c.moveTo(ex, FS.AY); c.lineTo(tipx, tipy); c.lineTo(tipx, FS.AY); c.closePath(); c.fill(); c.restore();
+    drawSegs(c, [{ x1: tipx, y1: tipy, x2: ex, y2: FS.AY, I: .8 }], COL.bundle, { w: 2 });
+    const a = Math.atan(se.G / se.d);
+    c.save(); c.strokeStyle = '#ffb547'; c.lineWidth = px(2); c.beginPath(); c.arc(ex, FS.AY, 90, Math.PI, Math.PI + a); c.stroke(); c.restore();
+    if (!o.lens) textAt(c, 'Sehwinkel', ex - 100, FS.AY - 22 - Math.min(60, a * 90), { align: 'right', size: 13, bold: true, color: '#ffb547' });
+    drawArrowCm(c, FS, -se.d, se.G, { color: '#ffffff', label: 'Gegenstand' });
+    drawEyeLeft(c, ex, FS.AY, 1.2);
+    if (!o.lens) {
+      if (!st._moved) textAt(c, '↔ Gegenstand ziehen', tipx, FS.AY + 64, { size: 13, color: '#ffb547' });
+      if (S.teacher.exact) infoLines(c, [`Abstand ${fmt(se.d, 0)} cm, Höhe ${fmt(se.G, 1)} cm, Sehwinkel ${fmt(a / DEG, 1)}°`]);
+    }
+  }
+  function sehView(c) {
+    const a = Math.atan(se.G / se.d) / DEG, a25 = Math.atan(se.G / 25) / DEG;
+    const near = se.d < 25;
+    eyeViewBox(c, {
+      cells: [
+        { label: 'in 25 cm Abstand', kind: 'F', hpx: a25 * 5.5, col: '#1a2b44' },
+        { label: `jetzt (${fmt(se.d, 0)} cm)`, kind: 'F', hpx: a * 5.5, blur: near ? blurFromVergence(1 / se.d, 380) : 0, col: '#1a2b44' },
+      ],
+      foot: [near ? { text: 'Zu nah! Das Auge kann nicht mehr scharf stellen.', col: '#ff8a8a' } : { text: '✓ scharf', col: '#4ade80' }],
+    });
+  }
+  function sehControls(b) {
+    b.append(sec('Gegenstand',
+      sl.d = uiRange('Abstand zum Auge', 8, 110, 1, se.d, v => { se.d = v; st._moved = true; }, { show: v => v + ' cm', fine: true }),
+      uiRange('Größe', 1, 6, 0.5, se.G, v => { se.G = v; }, { show: v => fmt(v, 1) + ' cm' })));
+    b.append(remind('<b>Sehwinkel:</b> Wie groß wir etwas sehen, hängt vom Winkel ab, unter dem das Licht ins Auge fällt – nicht nur von der wirklichen Größe.'));
+    b.append(remind('<b>Nahpunkt:</b> Näher als etwa 25 cm kann ein junges Auge kaum noch scharf stellen. Genau hier hilft die Lupe.'));
+    b.append(info('Beispiel', 'Ein Kirchturm in 2 km Entfernung erscheint dir kleiner als dein Daumen am ausgestreckten Arm – weil der Sehwinkel des Daumens größer ist.'));
+  }
+
+  /* ---------- b) Lupe ---------- */
+  const lu = { f: 4, g: 3.4, G: 1.1, e: 2, Hap: 2.4, bundle: true, special: false };
+  const FL = cmFrame(815, 330, 34, 34);
+  const lbB = () => Math.abs(lu.g - lu.f) < 1e-6 ? Infinity : lu.g * lu.f / (lu.g - lu.f);
+  function drawLupe(c, o) {
+    const Xmin = -FL.X0 / FL.s, Xmax = (W - FL.X0) / FL.s;
+    drawAxisLine(c, FL, Xmin, Xmax);
+    drawRuler(c, FL, 0, Xmin + 0.5, 0, 4);
+    drawLensShape(c, FL, 0, lu.f, lu.Hap, 'Lupe');
+    drawFocus(c, FL, -lu.f, 'F'); drawFocus(c, FL, lu.f, "F'");
+    const b = lbB(), B = isFinite(b) ? -lu.G * b / lu.g : 0;
+    const Xe = lu.e, Xend = Xe;
+    if (lu.bundle) {
+      const L = [{ X: 0, f: lu.f, H: lu.Hap }];
+      const tr = y => paraxTrace(-lu.g, lu.G, (y - lu.G) / lu.g, L, Xend);
+      const yeOf = y => { const r = tr(y); return r.Y + r.m * (Xe - r.X); };
+      // ganzer Lichtkegel zur Linse: schwach
+      for (const y of [-lu.Hap * 0.92, lu.Hap * 0.92]) drawRay(c, FL, tr(y).pts, COL.bundle, 0.22, 1.2);
+      // Strahlen, die die Pupille treffen (ye linear in y)
+      const y0 = -1, y1 = 1, e0 = yeOf(y0), e1 = yeOf(y1);
+      const ys = [-0.55, 0, 0.55].map(e => y0 + (e - e0) * (y1 - y0) / (e1 - e0)).filter(y => Math.abs(y) < lu.Hap);
+      const rays = ys.map(tr);
+      drawBundle(c, FL, OPT.fill ? rays : rays, COL.bundle);
+      if (b < 0) for (const r of rays) { const Xb = Math.max(b, Xmin), y1b = r.pts[1][1]; dashedCm(c, FL, 0, y1b, Xb, y1b + (B - y1b) * (Xb / b), 'rgba(255,196,80,.6)'); }
+    }
+    if (lu.special) {
+      for (const [m, col] of [[0, COL.par], [-lu.G / lu.g, COL.mid]]) {
+        const r = paraxTrace(-lu.g, lu.G, m, [{ X: 0, f: lu.f, H: 99 }], Xend);
+        drawRay(c, FL, r.pts, col, 0.9, 2.2);
+        if (b < 0) { const Xb = Math.max(b, Xmin); const Yb = r.pts[1][1] + (B - r.pts[1][1]) * (Xb / b); dashedCm(c, FL, 0, r.pts[1][1], Xb, Yb, `rgba(${col.join(',')},.6)`); }
+      }
+    }
+    drawArrowCm(c, FL, -lu.g, lu.G, { color: '#ffffff', label: 'Gegenstand', lx: -48 });
+    if (b < 0 && b > Xmin) drawArrowCm(c, FL, b, B, { color: '#ffb547', dashed: true, label: 'virtuelles Bild', alpha: .85, lx: b < Xmin + 3 ? 50 : 0 });
+    else if (b < 0 && !o.lens) textAt(c, `← virtuelles Bild liegt weiter links`, 16, FL.AY - 140, { align: 'left', size: 13, color: '#ffb547', bg: 'rgba(10,16,27,.8)' });
+    drawEyeLeft(c, FL.wx(Xe), FL.AY, 1.2);
+    if (!o.lens) {
+      if (!st._movedL) textAt(c, '↔ Gegenstand ziehen', FL.wx(-lu.g), FL.AY + 64, { size: 13, color: '#ffb547' });
+      if (lu.g > lu.f + 0.01) textAt(c, 'Der Gegenstand liegt außerhalb der Brennweite!', W / 2, 60, { size: 14, color: '#ff8a8a', bg: 'rgba(10,16,27,.85)' });
+      if (S.teacher.exact) infoLines(c, [`f = ${fmt(lu.f, 1)} cm   g = ${fmt(lu.g, 1)} cm   b = ${isFinite(b) ? fmt(b, 1) + ' cm' : '∞'}`]);
+    }
+  }
+  function lupeView(c) {
+    const a0 = Math.atan(lu.G / 25);
+    const b = lbB(); let a, blur = 0, inv = false;
+    if (!isFinite(b)) a = Math.atan(lu.G / lu.f);
+    else if (b < 0) { const D = -b + lu.e, Bv = lu.G * -b / lu.g; a = Math.atan(Bv / D); blur = blurFromVergence(1 / D, 380); }
+    else { const B = lu.G * b / lu.g; inv = true; a = Math.atan(B / Math.max(1, Math.abs(b - lu.e))); blur = 14; }
+    const V = a / a0;
+    const foot = [];
+    if (b > 0) foot.push({ text: 'Kein klares Bild: Gegenstand außerhalb von F.', col: '#ff8a8a' });
+    else { foot.push({ text: `Vergrößerung ≈ ${fmt(V, 1)}-fach`, col: '#ffb547' }); foot.push(blur > 0.6 ? { text: 'Etwas unscharf – das Bild ist zu nah am Auge.', col: '#ff8a8a' } : { text: '✓ scharf', col: '#4ade80' }); }
+    eyeViewBox(c, { cells: [{ label: 'ohne Lupe (in 25 cm)', kind: 'F', hpx: a0 / DEG * 4.5 }, { label: 'mit Lupe', kind: 'F', hpx: a / DEG * 4.5, blur, inv }], foot });
+  }
+  function lupeControls(b) {
+    b.append(sec('Lupe',
+      uiRange('Brennweite f', 3, 10, 0.5, lu.f, v => { lu.f = v; }, { show: v => fmt(v, 1) + ' cm', fine: true }),
+      sl.g = uiRange('Abstand Gegenstand', 1, 12, 0.1, lu.g, v => { lu.g = v; st._movedL = true; }, { show: v => fmt(v, 1) + ' cm', fine: true }),
+      uiRange('Abstand Auge', 1, 8, 0.5, lu.e, v => { lu.e = v; }, { show: v => fmt(v, 1) + ' cm' })));
+    b.append(sec('Anzeigen', h('div', { class: 'btns' }, uiToggle('Lichtbündel', lu.bundle, v => lu.bundle = v), uiFill(), uiToggle('Besondere Strahlen', lu.special, v => lu.special = v))));
+    b.append(remind('<b>Virtuelles Bild:</b> Das Licht scheint von dort zu kommen (gestrichelt). Man kann es nicht auf einem Schirm auffangen – nur durch die Lupe sehen.'));
+    b.append(remind('<b>Erinnerung:</b> Die Lupe wirkt nur, wenn der Gegenstand <b>innerhalb der Brennweite</b> liegt – also zwischen Linse und F.'));
+    b.append(info('Warum vergrößert die Lupe?', 'Ohne Lupe kannst du nicht näher als etwa 25 cm heran. Mit der Lupe hältst du den Gegenstand ganz nah – die Lupe bricht das Licht so, dass dein Auge trotzdem scharf sehen kann. Das Licht fällt unter einem <b>größeren Sehwinkel</b> ins Auge.<br><br><b>Faustregel:</b> Vergrößerung ≈ 25 cm : Brennweite. Eine Lupe mit f = 5 cm vergrößert also etwa 5-fach.'));
+  }
+
+  const sl = {};
+  st.draw = (c, o) => {
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    if (st.sub === 'seh') drawSeh(c, o); else drawLupe(c, o);
+    c.restore();
+    if (!o.lens) { if (st.sub === 'seh') sehView(c); else lupeView(c); }
+  };
+  st.buildControls = b => { if (st.sub === 'seh') sehControls(b); else lupeControls(b); };
+  st.hover = w => st.sub === 'seh' ? Math.abs(w.x - FS.wx(-se.d)) < 22 : Math.abs(w.x - FL.wx(-lu.g)) < 22;
+  st.pointerDown = w => {
+    if (st.sub === 'seh' && Math.abs(w.x - FS.wx(-se.d)) < 26) { st.drag = true; st._moved = true; return true; }
+    if (st.sub === 'lupe' && Math.abs(w.x - FL.wx(-lu.g)) < 26 && Math.abs(w.y - FL.AY) < 80) { st.drag = true; st._movedL = true; return true; }
+    return false;
+  };
+  st.pointerMove = w => {
+    if (!st.drag) return;
+    if (st.sub === 'seh') { se.d = clamp(Math.round(-FS.cm(w.x)), 8, 110); if (sl.d) { sl.d._inp.value = se.d; sl.d.querySelector('.val').textContent = se.d + ' cm'; } }
+    else { lu.g = clamp(Math.round(-FL.cm(w.x) * 10) / 10, 1, 12); if (sl.g) { sl.g._inp.value = lu.g; sl.g.querySelector('.val').textContent = fmt(lu.g, 1) + ' cm'; } }
+  };
+  st.pointerUp = () => { st.drag = false; };
+  st.tools = () => [lensTool()];
+  st.tipsFor = sub => sub === 'seh' ? [
+    'Ziehe den Gegenstand näher ans Auge. Beobachte den <b>Sehwinkel</b>.',
+    'Vergleiche unten rechts: Wie groß erscheint der Gegenstand?',
+    'Was passiert, wenn der Gegenstand näher als 25 cm ist?',
+    'Verändere die Größe und den Abstand so, dass der Sehwinkel gleich bleibt.',
+  ] : [
+    'Ziehe den Gegenstand langsam bis an den Brennpunkt F heran – und dann darüber hinaus.',
+    'Vergleiche unten rechts „ohne Lupe“ und „mit Lupe“.',
+    'Probiere eine Lupe mit kürzerer Brennweite (stärker gewölbt).',
+    'Die gestrichelten Linien zeigen, woher das Licht zu kommen <b>scheint</b>.',
+    'Nur die hellen Strahlen gelangen ins Auge.',
+  ];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 3 – Mikroskop: Objektiv + Okular
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 640, T = 22, LANE = 600;
+  const F = cmFrame(120, 300, 30, 115);
+  const st = {
+    id: 'o3', num: 3, short: 'Mikroskop', title: 'Mikroskop – zwei Linsen hintereinander',
+    f1: 2, f2: 4, delta: 0.5, G: 0.15, H1: 0.6, H2: 1.9, step: 'all', axis: false,
+    world: () => ({ w: W, h: H }),
+    lensHome: () => ({ x: F.wx(-st.g()), y: F.AY - 10 }),
+    reserveB: RESERVE,
+  };
+  st.gSharp = () => { const b = T - st.f2; return b * st.f1 / (b - st.f1); };
+  st.g = () => Math.max(st.f1 * 1.004, st.gSharp() + st.delta * 0.12 * st.f1);
+  const b1 = () => { const g = st.g(); return g * st.f1 / (g - st.f1); };
+  const eyeX = () => Math.min(28, T + T * st.f2 / (T - st.f2));
+  const lenses = () => [{ X: 0, f: st.f1, H: st.H1 }, { X: T, f: st.f2, H: st.H2 }];
+  function view() {
+    const g = st.g(), b = b1(), Bz = -st.G * b / g; // Zwischenbild
+    const g2 = T - b; let blur = 0, ang, D;
+    if (g2 <= 0.05) { ang = Math.atan(Math.abs(Bz) / st.f2); blur = 14; }
+    else if (Math.abs(g2 - st.f2) < 1e-6) { ang = Math.atan(Math.abs(Bz) / st.f2); }
+    else {
+      const b2 = g2 * st.f2 / (g2 - st.f2);
+      if (b2 < 0) { D = -b2 + (eyeX() - T); ang = Math.atan(Math.abs(Bz) * (-b2 / g2) / D); blur = blurFromVergence(1 / D, 300); }
+      else { ang = Math.atan(Math.abs(Bz) / st.f2); const dd = b2 - (eyeX() - T); blur = blurFromVergence(dd > 0 ? -1 / dd : 1 / Math.max(0.5, -dd), 300); }
+    }
+    return { g, b, Bz, ang, blur };
+  }
+  st.draw = function (c, o) {
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    const v = view(), Xe = eyeX();
+    drawAxisLine(c, F, -4, 29);
+    // Tubus
+    c.fillStyle = 'rgba(255,255,255,.035)'; c.fillRect(F.wx(0), F.wy(2.2), T * F.s, 4.4 * F.sy);
+    c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = px(1); c.strokeRect(F.wx(0), F.wy(2.2), T * F.s, 4.4 * F.sy);
+    drawLensShape(c, F, 0, st.f1, st.H1);
+    drawLensShape(c, F, T, st.f2, st.H2);
+    focusDot(c, F, st.f1); focusDot(c, F, T - st.f2, '#8ff0dc');
+    // Objektträger
+    c.fillStyle = 'rgba(200,220,255,.25)'; c.fillRect(F.wx(-v.g) - 4, F.wy(0.9), 8, 1.8 * F.sy);
+    const Xend = st.step === 'one' ? Math.min(T - 0.01, v.b + 1.5) : Xe;
+    const bundle = Y0 => { const out = []; for (let k = 0; k <= 4; k++) { const y = -st.H1 * 0.9 + k * (1.8 * st.H1 / 4); out.push(paraxTrace(-v.g, Y0, (y - Y0) / v.g, lenses(), Xend)); } return out; };
+    if (st.axis) drawBundle(c, F, bundle(0), COL.bundle2, { alpha: .14 });
+    drawBundle(c, F, bundle(st.G), COL.bundle);
+    drawArrowCm(c, F, -v.g, st.G, { color: '#ffffff', w: 3 });
+    if (v.b > 0 && v.b < 29) drawArrowCm(c, F, v.b, v.Bz, { color: '#ffb547', alpha: .95 });
+    if (st.step === 'all') drawEyeLeft(c, F.wx(Xe), F.AY, 1.1);
+    if (!o.lens) {
+      textAt(c, "F₁'", F.wx(st.f1), F.AY - 14, { size: 12, bold: true, color: '#ffb547', bg: 'rgba(10,16,27,.8)' });
+      textAt(c, 'F₂', F.wx(T - st.f2), F.AY - 14, { size: 12, bold: true, color: '#8ff0dc', bg: 'rgba(10,16,27,.8)' });
+      const yb = F.wy(-2.2);
+      labelLane(c, [
+        { x: F.wx(-v.g), y: F.wy(-0.9), text: 'Gegenstand', sub: 'auf dem Tisch', col: '#ffffff' },
+        { x: F.wx(0), y: F.wy(-st.H1) + 4, text: 'Objektiv', sub: `f₁ = ${fmt(st.f1, 1)} cm`, col: '#8ff0dc' },
+        v.b > 0 && v.b < 29 ? { x: F.wx(v.b), y: Math.min(yb, F.wy(v.Bz) + 16), text: 'Zwischenbild', sub: 'reell, umgekehrt', col: '#ffb547' } : null,
+        { x: F.wx(T), y: F.wy(-st.H2) + 4, text: 'Okular', sub: `f₂ = ${fmt(st.f2, 1)} cm`, col: '#8ff0dc' },
+        st.step === 'all' ? { x: F.wx(Xe), y: F.AY + 24, text: 'Auge', col: '#cfe0f5' } : null,
+      ], LANE);
+    }
+    if (!o.lens) {
+      if (st.step === 'one') textAt(c, 'Schritt 1: Das Objektiv erzeugt ein vergrößertes Zwischenbild.', 16, 26, { align: 'left', size: 14, color: '#ffb547', bg: 'rgba(10,16,27,.85)' });
+      else textAt(c, 'Schritt 2: Das Okular wirkt wie eine Lupe für das Zwischenbild.', 16, 26, { align: 'left', size: 14, color: '#8ff0dc', bg: 'rgba(10,16,27,.85)' });
+      if (S.teacher.exact) infoLines(c, [`g = ${fmt(v.g, 2)} cm   b = ${fmt(v.b, 1)} cm   Zwischenbild ${fmt(Math.abs(v.Bz) * 10, 1)} mm`]);
+    }
+    c.restore();
+    if (!o.lens) {
+      const a0 = Math.atan(st.G / 25);
+      const Vobj = Math.abs(v.Bz) / st.G, Vok = 25 / st.f2, Vg = v.ang / a0;
+      eyeViewBox(c, {
+        cells: [{ label: 'ohne Mikroskop (25 cm)', kind: 'zelle', hpx: a0 / DEG * 9 }, { label: 'durch das Mikroskop', kind: 'zelle', hpx: v.ang / DEG * 9, inv: true, blur: v.blur, missing: st.step === 'one' ? 'erst in Schritt 2' : null }],
+        foot: [{ text: `Objektiv ≈ ${fmt(Vobj, 0)}×  ·  Okular ≈ ${fmt(Vok, 0)}×  ·  gesamt ≈ ${fmt(Vg, 0)}×`, col: '#ffb547' },
+          v.blur > 0.6 ? { text: 'Unscharf – drehe am Fokus (Tisch verschieben).', col: '#ff8a8a' } : { text: '✓ scharf  ·  Bild steht auf dem Kopf', col: '#4ade80' }],
+      });
+    }
+  };
+  st.buildControls = function (b) {
+    b.append(sec('Scharf stellen',
+      uiRange('Tisch verschieben', -1, 1, 0.01, st.delta, v => { st.delta = v; }, { fine: true }),
+      h('div', { class: 'mini' }, 'Wie am echten Mikroskop: Der Abstand zwischen Gegenstand und Objektiv ändert sich nur ganz wenig.')));
+    b.append(sec('Linsen',
+      uiRowChips('Objektiv', [['3', 'schwach'], ['2', 'mittel'], ['1.3', 'stark']], String(st.f1), k => { st.f1 = +k; renderPanel(); }),
+      uiRowChips('Okular', [['6', 'schwach'], ['4', 'mittel'], ['2.5', 'stark']], String(st.f2), k => { st.f2 = +k; renderPanel(); })));
+    b.append(sec('Anzeigen',
+      uiRowChips('Strahlengang', [['one', 'Schritt 1'], ['all', 'Schritt 1 + 2']], st.step, k => { st.step = k; renderPanel(); }),
+      h('div', { class: 'btns' }, uiToggle('2. Bündel (Fußpunkt)', st.axis, v => st.axis = v), uiFill())));
+    b.append(remind('<b>Objektiv:</b> erzeugt ein vergrößertes, umgekehrtes, <b>reelles</b> Zwischenbild im Tubus.'));
+    b.append(remind('<b>Okular:</b> wirkt wie eine <b>Lupe</b>, mit der das Auge das Zwischenbild betrachtet.'));
+    b.append(info('Gesamtvergrößerung', 'Die Vergrößerungen beider Linsen werden <b>multipliziert</b>: Objektiv 10× und Okular 10× ergeben 100×. Starke Linsen haben eine kurze Brennweite – sie sind stark gewölbt.<br><br>Das Bild im Mikroskop steht auf dem Kopf (oben und unten, links und rechts vertauscht). Das F-förmige Testobjekt bzw. der Zellkern zeigt das.'));
+    b.append(info('Vereinfachung', 'Die Zeichnung ist in der Höhe stark gestreckt und nicht maßstabsgetreu: In Wirklichkeit ist der Gegenstand winzig, und die Strahlen verlaufen viel flacher. Den Knick zeichnen wir in der Mitte der Linse.'));
+  };
+  st.tools = () => [lensTool()];
+  st.tipsFor = () => [
+    'Stelle zuerst mit <b>„Tisch verschieben“</b> ein scharfes Bild ein (Knöpfe + und −).',
+    'Wähle <b>„Schritt 1“</b>: Wo entsteht das Zwischenbild? Steht es aufrecht oder auf dem Kopf?',
+    'Wechsle Objektiv oder Okular und vergleiche die Vergrößerung unten rechts.',
+    'Nach einem Wechsel musst du neu scharf stellen – wie beim echten Mikroskop.',
+    'Beobachte die Lage des Zellkerns: Was verrät sie über das Bild?',
+  ];
+  registerStation(st);
+})();
+/* =====================================================================
+   Station 4 – Fernrohr (Kepler)
+   ===================================================================== */
+(function () {
+  const W = 1000, H = 575;
+  const F = cmFrame(60, 300, 19, 50);
+  const st = {
+    id: 'o4', num: 4, short: 'Fernrohr', title: 'Fernrohr – ferne Dinge unter großem Sehwinkel',
+    f1: 30, f2: 5, delta: 1.2, alpha: 2, H1: 3.4, H2: 1.9, axis: false,
+    world: () => ({ w: W, h: H }),
+    lensHome: () => ({ x: F.wx(st.f1), y: F.AY + 20 }),
+    reserveB: RESERVE,
+  };
+  const Xok = () => st.f1 + st.f2 + st.delta;
+  const eyeX = () => { const d = Xok(); return d + d * st.f2 / (d - st.f2); };
+  const lenses = () => [{ X: 0, f: st.f1, H: st.H1 }, { X: Xok(), f: st.f2, H: st.H2 }];
+  function view() {
+    const t = Math.tan(st.alpha * DEG);
+    const chief = paraxTrace(-1, t, -t, lenses(), Xok() + 0.01);
+    const visible = !chief.blocked && Math.abs(chief.pts.at(-1)[1]) <= st.H2;
+    const g2 = Xok() - st.f1; const e = eyeX() - Xok();
+    let blur = 0, ang = Math.atan(t * st.f1 / st.f2);
+    if (Math.abs(g2 - st.f2) > 1e-6) {
+      const b2 = g2 * st.f2 / (g2 - st.f2);
+      if (b2 < 0) { const D = -b2 + e; blur = blurFromVergence(1 / D, 300); ang = Math.atan(t * st.f1 * (-b2 / g2) / D); }
+      else { const dd = b2 - e; blur = blurFromVergence(dd > 0 ? -1 / dd : 1 / Math.max(0.5, -dd), 300); }
+    }
+    return { visible, blur, ang };
+  }
+  const LANE = 530;
+  st.draw = function (c, o) {
+    c.save(); c.beginPath(); c.rect(0, 0, W, H); c.clip();
+    const Xe = eyeX(), Xo = Xok(), sharp = Math.abs(st.delta) < 0.05;
+    drawAxisLine(c, F, -5, (W - F.X0) / F.s);
+    c.fillStyle = 'rgba(255,255,255,.02)'; c.fillRect(F.wx(0), F.wy(3.6), Xo * F.s, 7.2 * F.sy);
+    drawLensShape(c, F, 0, st.f1, st.H1);
+    drawLensShape(c, F, Xo, st.f2, st.H2);
+    focusDot(c, F, st.f1);
+    if (!sharp) focusDot(c, F, Xo - st.f2, '#8ff0dc');
+    const t = Math.tan(st.alpha * DEG);
+    const bundle = slope => { const out = []; for (let k = 0; k <= 4; k++) { const y = -st.H1 * 0.9 + k * (1.8 * st.H1 / 4); out.push(paraxTrace(-5, y - slope * 5, slope, lenses(), Xe)); } return out; };
+    if (st.axis) drawBundle(c, F, bundle(0), COL.bundle2, { alpha: .14 });
+    drawBundle(c, F, bundle(-t), COL.bundle);
+    drawArrowCm(c, F, st.f1, -st.f1 * t, { color: '#ffb547', w: 3 });
+    drawEyeLeft(c, F.wx(Xe), F.AY, 1.1);
+    if (!o.lens) {
+      textAt(c, 'Licht von der Turmspitze', 14, 84, { align: 'left', size: 13, bold: true, color: '#ffd27a' });
+      if (st.axis) textAt(c, 'Licht vom Turmfuß', 14, 106, { align: 'left', size: 13, bold: true, color: '#8ccfff' });
+      textAt(c, `Linsenabstand ${fmt(Xo, 1)} cm   ·   f₁ + f₂ = ${fmt(st.f1 + st.f2, 1)} cm${sharp ? '  ✓' : ''}`, 14, 30, { align: 'left', size: 13, color: sharp ? '#4ade80' : '#cfe0f5', bg: 'rgba(10,16,27,.85)' });
+      const y1 = F.wy(-st.H1) + 4, y2 = F.wy(-st.H2) + 4;
+      labelLane(c, [
+        { x: F.wx(0), y: y1, text: 'Objektiv', sub: `f₁ = ${fmt(st.f1, 0)} cm`, col: '#8ff0dc' },
+        { x: F.wx(st.f1), y: F.wy(-st.f1 * t) + 14, text: 'Zwischenbild', sub: sharp ? "in F₁' = F₂" : "in F₁'", col: '#ffb547' },
+        { x: F.wx(Xo), y: y2, text: 'Okular', sub: `f₂ = ${fmt(st.f2, 1)} cm`, col: '#8ff0dc' },
+        { x: F.wx(Xe), y: F.AY + 24, text: 'Auge', col: '#cfe0f5' },
+      ], LANE);
+      if (!sharp) textAt(c, 'F₂', F.wx(Xo - st.f2), F.AY - 14, { size: 12, bold: true, color: '#8ff0dc', bg: 'rgba(10,16,27,.8)' });
+      if (S.teacher.exact) infoLines(c, [`Sehwinkel ohne ${fmt(st.alpha, 1)}°   mit ${fmt(view().ang / DEG, 1)}°   V = f₁ : f₂ = ${fmt(st.f1 / st.f2, 1)}`]);
+    }
+    c.restore();
+    if (!o.lens) {
+      const v = view();
+      eyeViewBox(c, {
+        cells: [{ label: 'ohne Fernrohr', kind: 'turm', hpx: st.alpha * 16, col: '#2b3a52', bg: '#dfe9f5' },
+          { label: 'durch das Fernrohr', kind: 'turm', hpx: Math.min(260, v.ang / DEG * 16), inv: true, blur: v.blur, col: '#2b3a52', bg: '#dfe9f5', missing: v.visible ? null : 'Turm nicht im Gesichtsfeld' }],
+        foot: [{ text: `Vergrößerung ≈ ${fmt(v.ang / (st.alpha * DEG), 1)}-fach`, col: '#ffb547' },
+          v.blur > 0.6 ? { text: 'Unscharf – verschiebe das Okular.', col: '#ff8a8a' } : { text: '✓ scharf  ·  Bild steht auf dem Kopf', col: '#4ade80' }],
+      });
+    }
+  };
+  st.buildControls = function (b) {
+    b.append(sec('Scharf stellen', uiRange('Okular verschieben', -3, 3, 0.1, st.delta, v => { st.delta = Math.round(v * 10) / 10; }, { fine: true })));
+    b.append(sec('Linsen',
+      uiRange('Brennweite Objektiv', 15, 40, 1, st.f1, v => { st.f1 = v; }, { show: v => v + ' cm', fine: true }),
+      uiRange('Brennweite Okular', 2.5, 8, 0.5, st.f2, v => { st.f2 = v; }, { show: v => fmt(v, 1) + ' cm', fine: true })));
+    b.append(sec('Gegenstand',
+      uiRange('Sehwinkel ohne Fernrohr', 0.5, 3.5, 0.1, st.alpha, v => { st.alpha = v; }, { show: v => fmt(v, 1) + '°' }),
+      h('div', { class: 'btns' }, uiToggle('2. Bündel (Turmfuß)', st.axis, v => st.axis = v), uiFill())));
+    b.append(remind('<b>Erinnerung:</b> Das Licht eines fernen Gegenstands kommt fast <b>parallel</b> an. Das Objektiv sammelt es im Brennpunkt – dort entsteht das <b>Zwischenbild</b>.'));
+    b.append(remind('<b>Merke:</b> Vergrößerung = Brennweite Objektiv : Brennweite Okular. Scharf ist das Bild, wenn der Linsenabstand ungefähr f₁ + f₂ beträgt.'));
+    b.append(info('Wie funktioniert das Fernrohr?', 'Das <b>Objektiv</b> (lange Brennweite) erzeugt ein kleines, umgekehrtes Zwischenbild. Das <b>Okular</b> (kurze Brennweite) wirkt wie eine Lupe: Durch es betrachtet das Auge das Zwischenbild. Das Licht fällt dann unter einem viel größeren <b>Sehwinkel</b> ins Auge – der Turm erscheint näher.<br><br>Dieses Fernrohr heißt <b>Kepler-Fernrohr</b>. Das Bild steht auf dem Kopf – für Sterne ist das egal. Ferngläser drehen das Bild mit Prismen wieder um.'));
+    b.append(info('Gesichtsfeld', 'Ist der Sehwinkel zu groß, trifft das Licht nicht mehr das Okular – der Gegenstand liegt dann außerhalb des <b>Gesichtsfelds</b>. Je stärker ein Fernrohr vergrößert, desto kleiner ist der Ausschnitt, den man sieht.'));
+  };
+  st.tools = () => [lensTool()];
+  st.tipsFor = () => [
+    'Verschiebe das <b>Okular</b>, bis das Bild scharf ist.',
+    'Vergleiche dann den Linsenabstand mit f₁ + f₂ (unten in der Mitte).',
+    'Verändere die Brennweiten und beobachte die Vergrößerung unten rechts.',
+    'Mach den Sehwinkel größer: Wann verschwindet der Turm aus dem Gesichtsfeld?',
+    'Achte auf die Fahne am Turm: Wo ist sie im Fernrohr?',
+  ];
+  registerStation(st);
+})();
+/* ---------- Start ---------- */
+load();
+renderNav();
+gotoStation(0);
+requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

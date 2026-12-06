@@ -7,6 +7,7 @@ Interaktive Forscherlabore für den Physikunterricht in Klasse 8.
 | App | Datei |
 |---|---|
 | Forscherlabor Lichtbrechung | `Html-Forscherlabor_schlank.html` |
+| Forscherlabor Optische Instrumente (Lupe, Mikroskop) | `Optische_Instrumente_Forscherlabor.html` |
 
 Die Apps laufen komplett im Browser, ohne Anmeldung. Es werden keine Daten übertragen;
 der Arbeitsstand wird nur lokal im Browser des jeweiligen Geräts gespeichert.
